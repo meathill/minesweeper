@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { beforeEach, expect, test } from '@playwright/test';
+
+// 沙箱/无网环境下屏蔽外部 CDN：GA/AdSense 请求挂起会阻塞 load 事件
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    /googletagmanager|googlesyndication|google-analytics|doubleclick/,
+    (route) => route.abort(),
+  );
+});
 
 // 游戏核心链路冒烟：首击洪水展开（0.8.0 ref 回归）、右键插旗、重开复位。
 // 全部基于 Easy 9x9 默认盘：首击 3x3 必为空白，级联至少开满 9 格。

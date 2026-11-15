@@ -89,6 +89,100 @@ describe('多语言内容子站与 SEO 验收约束', () => {
     }
   });
 
+  test('8 种语言的 /3d 立体扫雷独立 SPA 页面齐备，双向 hreflang 与 #app 容器完整', () => {
+    for (const locale of LOCALES) {
+      const fullPath =
+        locale === 'zh'
+          ? path.join(ROOT_DIR, 'public/3d/index.html')
+          : path.join(ROOT_DIR, 'public', locale, '3d/index.html');
+      assert.equal(
+        fs.existsSync(fullPath),
+        true,
+        `缺少 /3d SPA 独立页: ${path.relative(ROOT_DIR, fullPath)}`,
+      );
+      const html = fs.readFileSync(fullPath, 'utf8');
+      assert.ok(html.includes('<div id="app">'), `${locale} 缺少 #app 挂载点`);
+      assert.ok(
+        html.includes('id="ssr-hero"'),
+        `${locale} 缺少 #ssr-hero 预渲染块`,
+      );
+      assert.ok(
+        html.includes('/src/main.js'),
+        `${locale} 缺少 /src/main.js 脚本引用`,
+      );
+      const expectedCanonical =
+        locale === 'zh'
+          ? 'https://minesweeper.meathill.com/3d/'
+          : `https://minesweeper.meathill.com/${locale}/3d/`;
+      assert.ok(
+        html.includes(`rel="canonical" href="${expectedCanonical}"`),
+        `${locale} canonical 应为 ${expectedCanonical}`,
+      );
+      for (const target of LOCALES) {
+        const expectedHref =
+          target === 'zh'
+            ? 'https://minesweeper.meathill.com/3d/'
+            : `https://minesweeper.meathill.com/${target}/3d/`;
+        assert.ok(
+          html.includes(`hreflang="${target}" href="${expectedHref}"`),
+          `${locale} 缺少指向 ${target} 的 hreflang: ${expectedHref}`,
+        );
+      }
+      assert.ok(
+        html.includes(
+          'hreflang="x-default" href="https://minesweeper.meathill.com/3d/"',
+        ),
+        `${locale} 缺少 x-default hreflang`,
+      );
+      const expectedOg =
+        locale === 'zh'
+          ? 'https://minesweeper.meathill.com/og-image-3d.png'
+          : `https://minesweeper.meathill.com/og-image-3d-${locale}.png`;
+      assert.ok(
+        html.includes(`property="og:image" content="${expectedOg}"`),
+        `${locale} og:image 应为 ${expectedOg}`,
+      );
+    }
+  });
+
+  test('8 语言 locale 包均含立体扫雷三组词条（meta / 内容 / 界面）与 guides 内链', () => {
+    // updateSeoMeta 消费的 meta 四键 + spatial-game.vue 消费的全部 UI 键
+    const META_KEYS = ['title', 'description', 'ogTitle', 'ogDescription'];
+    const SPATIAL_KEYS = [
+      'restart',
+      'variant',
+      'cube',
+      'football',
+      'difficulty',
+      'easy',
+      'medium',
+      'hard',
+      'learning',
+      'hint',
+    ];
+    for (const locale of LOCALES) {
+      const localePath = path.join(LOCALES_DIR, `${locale}.json`);
+      const data = JSON.parse(fs.readFileSync(localePath, 'utf8'));
+      for (const key of META_KEYS) {
+        assert.ok(data.threeD?.[key], `${locale} 缺少 threeD.${key}`);
+      }
+      assert.ok(data.threeDContent?.lede, `${locale} 缺少 threeDContent.lede`);
+      assert.ok(
+        data.threeDContent?.faqItems?.length >= 4,
+        `${locale} threeDContent.faqItems 不足 4 条`,
+      );
+      for (const key of SPATIAL_KEYS) {
+        assert.ok(data.spatial?.[key], `${locale} 缺少 spatial.${key}`);
+      }
+      const expected3dHref = locale === 'zh' ? '/3d/' : `/${locale}/3d/`;
+      assert.equal(
+        data.seo.guides.some((item) => item.href === expected3dHref),
+        true,
+        `${locale} seo.guides 缺少 ${expected3dHref} 内链`,
+      );
+    }
+  });
+
   test('所有 how-to-play 教程正文内均包含指向同语种 google-minesweeper 的关键词内链', () => {
     for (const locale of LOCALES) {
       const filePath = resolveAstroPagePath(locale, 'guide/how-to-play.astro');

@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { beforeEach, expect, test } from '@playwright/test';
+
+// 沙箱/无网环境下屏蔽外部 CDN：GA/AdSense 请求挂起会阻塞 load 事件
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    /googletagmanager|googlesyndication|google-analytics|doubleclick/,
+    (route) => route.abort(),
+  );
+});
 
 // 英文爬虫/浏览器打开 / 时，hydration 不得把 canonical 改成 /en/。
 test.use({ locale: 'en-US' });
@@ -149,4 +157,41 @@ test('/unblocked/ 与 /en/unblocked/ 作为独立全功能 SPA 运行，无 ifra
   await expect(
     page.getByRole('heading', { name: 'Online Minesweeper, Zero Setup' }),
   ).toBeVisible();
+});
+
+test('/3d/ 立体扫雷页作为独立 SPA 运行，挂载 WebGL 舞台且 canonical 自指', async ({
+  page,
+}) => {
+  await page.goto('/3d/');
+  // 2D 棋盘不得渲染，3D 舞台（three.js 动态加载）应出现
+  await expect(page.locator('#stage')).toHaveCount(0);
+  await expect(page.locator('.spatial-stage canvas')).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://minesweeper.meathill.com/3d/',
+  );
+  await expect(page).toHaveTitle(/立体扫雷/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await expect(page.locator('#spatial-faq')).toBeVisible();
+  await expect(page.locator('#unblocked-faq')).toHaveCount(0);
+  // 工具栏可切换变体（足球 32 面）
+  await page.locator('.spatial-select').first().selectOption('football');
+  await expect(page.locator('.spatial-badge').first()).toContainText('4');
+
+  // 语言切换保持 /3d/ 路径
+  const langTrigger = page.locator('header .coss-dropdown-trigger').filter({
+    hasText: '中文',
+  });
+  await langTrigger.click();
+  const langPanelId = await langTrigger.getAttribute('popovertarget');
+  const langPanel = page.locator(`#${langPanelId}`);
+  await expect(langPanel).toBeVisible();
+  await langPanel.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/3d\/?$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://minesweeper.meathill.com/en/3d/',
+  );
+  await expect(page).toHaveTitle(/3D Minesweeper/);
+  await expect(page.locator('.spatial-stage canvas')).toBeVisible();
 });

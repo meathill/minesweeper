@@ -112,10 +112,15 @@
       {
         "label": "Minesweeper Unblocked — play instantly",
         "href": "/en/unblocked/"
+      },
+      {
+        "label": "3D Minesweeper: Cube & Football",
+        "href": "/en/3d/"
       }
     ],
     "guidesTitle": "Guides & tools",
-    "keywords": "Keywords: Meathill Minesweeper · learn while playing · mine probability · minesweeper tips · tutorial · no right-click · trackpad · Learn Mode · decision efficiency"
+    "keywords": "Keywords: Meathill Minesweeper · learn while playing · mine probability · minesweeper tips · tutorial · no right-click · trackpad · Learn Mode · decision efficiency",
+    "featureSep": ": "
   },
   "faq": {
     "title": "FAQ",
@@ -206,5 +211,68 @@
       }
     ],
     "guidesTitle": "Guides & Strategy"
+  },
+  "threeD": {
+    "title": "3D Minesweeper Online - Cube & Football Minesweeper - Play Instantly",
+    "description": "Play 3D minesweeper right in your browser: cube mode wraps the board around all six faces (up to 9x9x6, 486 cells), football mode sweeps a 32-face truncated icosahedron. Rotate and reason across edges. Three difficulties, probability heatmap, no download needed.",
+    "ogTitle": "3D Minesweeper Online - Cube & Football Minesweeper",
+    "ogDescription": "Cube and football minesweeper: rotate, zoom and reason across faces. Three difficulties and a probability heatmap, opens instantly."
+  },
+  "threeDContent": {
+    "title": "3D minesweeper: cube and football boards",
+    "lede": "Classic minesweeper rules on boards that are no longer flat rectangles: the six faces of a Rubik's cube, or a 32-face football. You still click to reveal and right-click to flag, but deduction now travels across edges and vertices — every game feels like a spatial puzzle.",
+    "featuresTitle": "What makes 3D minesweeper different",
+    "features": [
+      {
+        "title": "Cube board, three difficulties",
+        "desc": "Start on 4x4x6 (96 cells), advance to 7x7x6 (294 cells), take on 9x9x6 (486 cells, 99 mines) — cell counts and density mirror the classic three tiers."
+      },
+      {
+        "title": "32-face football board",
+        "desc": "12 pentagons plus 20 hexagons: few cells but dense adjacency, a fast one-to-two-minute game."
+      },
+      {
+        "title": "Share-a-point adjacency",
+        "desc": "Neighbor relations are computed from 3D geometry: cells sharing any vertex are neighbors — the strict 3D analog of the classic 8-neighborhood."
+      },
+      {
+        "title": "Rotate freely + probability heatmap",
+        "desc": "Drag to rotate, scroll to zoom; learning mode tints every hidden cell with its mine probability."
+      }
+    ],
+    "rulesTitle": "How to play 3D minesweeper",
+    "rulesDesc": "Win conditions match classic minesweeper: numbers count adjacent mines, and you win by revealing every safe cell. The difference is what \"adjacent\" means — computed in 3D, so edge cells reach onto neighboring faces and corner cells touch three faces at once. Controls are unchanged: click to reveal, right-click or long-press to flag, double-click an open number to chord.",
+    "guidesTitle": "Further reading",
+    "faqTitle": "3D minesweeper FAQ",
+    "faqItems": [
+      {
+        "q": "Are the rules the same as regular minesweeper?",
+        "a": "Yes — numbers count neighboring mines and you win by revealing all safe cells. Only adjacency changes: cells across edges and around vertices count too."
+      },
+      {
+        "q": "How are cube cells adjacent?",
+        "a": "Each face is an n×n grid, 6n² cells in total. Any two cells sharing a 3D vertex are neighbors: 8 neighbors for in-face and edge cells, 7 for the eight corner cells."
+      },
+      {
+        "q": "How many cells does the football have?",
+        "a": "The classic football is a truncated icosahedron with 32 faces: 12 pentagons and 20 hexagons. Pentagons have 5 neighbors, hexagons 6 — small boards, tight games."
+      },
+      {
+        "q": "How do I play on mobile?",
+        "a": "One-finger drag rotates, pinch zooms; tap to reveal, long-press (about 380 ms) to flag. Switch variant and difficulty anytime — a restart applies it at once."
+      }
+    ]
+  },
+  "spatial": {
+    "restart": "New game",
+    "variant": "Shape",
+    "cube": "Cube",
+    "football": "Football",
+    "difficulty": "Difficulty",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "learning": "Learning mode",
+    "hint": "Drag to rotate · Scroll to zoom · Click to reveal · Right-click to flag · Double-click to chord · Long-press to flag on touch"
   }
 }

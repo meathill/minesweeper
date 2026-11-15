@@ -112,10 +112,15 @@
       {
         "label": "Dò Mìn online — chơi không cần cài đặt",
         "href": "/vi/unblocked/"
+      },
+      {
+        "label": "Dò mìn 3D: Rubik và bóng",
+        "href": "/vi/3d/"
       }
     ],
     "guidesTitle": "Hướng dẫn & công cụ",
-    "keywords": "Từ khóa: Meathill Minesweeper · vừa chơi vừa học · xác suất có mìn · mẹo dò mìn · hướng dẫn · không cần chuột phải · touchpad · Chế độ học · hiệu quả quyết định"
+    "keywords": "Từ khóa: Meathill Minesweeper · vừa chơi vừa học · xác suất có mìn · mẹo dò mìn · hướng dẫn · không cần chuột phải · touchpad · Chế độ học · hiệu quả quyết định",
+    "featureSep": ": "
   },
   "faq": {
     "title": "Câu hỏi thường gặp",
@@ -206,5 +211,68 @@
       }
     ],
     "guidesTitle": "Hướng dẫn & Công cụ"
+  },
+  "threeD": {
+    "title": "Dò mìn 3D online - Dò mìn khối Rubik và quả bóng",
+    "description": "Chơi dò mìn 3D ngay trong trình duyệt: chế độ khối Rubik trải bàn cờ trên sáu mặt (tối đa 9x9x6, 486 ô), chế độ quả bóng dọn trên khối 32 mặt. Xoay và suy luận xuyên qua các cạnh. Ba độ khó, bản đồ nhiệt xác suất, không cần cài đặt.",
+    "ogTitle": "Dò mìn 3D online - Dò mìn khối Rubik và quả bóng",
+    "ogDescription": "Dò mìn trên khối Rubik và quả bóng: xoay, thu phóng và suy luận qua các mặt. Ba độ khó và bản đồ nhiệt xác suất, chơi ngay."
+  },
+  "threeDContent": {
+    "title": "Dò mìn 3D: bàn cờ khối Rubik và quả bóng",
+    "lede": "Luật dò mìn cổ điển trên bàn cờ không còn là hình chữ nhật phẳng: sáu mặt khối Rubik hoặc quả bóng 32 mặt. Vẫn mở bằng nhấp trái và cắm cờ bằng nhấp phải, nhưng suy luận phải đi qua cạnh và đỉnh — mỗi ván là một câu đố không gian.",
+    "featuresTitle": "Điều làm nên sự khác biệt của dò mìn 3D",
+    "features": [
+      {
+        "title": "Bàn cờ Rubik, ba độ khó",
+        "desc": "Bắt đầu với 4x4x6 (96 ô), tiến lên 7x7x6 (294 ô) và thử sức 9x9x6 (486 ô, 99 quả mìn) — đúng mật độ và số ô như ba mức cổ điển."
+      },
+      {
+        "title": "Bàn cờ bóng 32 mặt",
+        "desc": "12 hình ngũ giác và 20 hình lục giác: ít ô nhưng quan hệ kề dày đặc, ván đấu nhanh khoảng một đến hai phút."
+      },
+      {
+        "title": "Kề nhau khi dùng chung đỉnh",
+        "desc": "Quan hệ kề được tính bằng hình học 3D: hai ô dùng chung bất kỳ đỉnh nào là ô kề — đúng nghĩa mở rộng 3D của quy tắc 8 ô lân cận."
+      },
+      {
+        "title": "Xoay tự do + bản đồ nhiệt",
+        "desc": "Kéo để xoay, lăn chuột để thu phóng; chế độ học tô màu xác suất mìn lên từng ô còn che."
+      }
+    ],
+    "rulesTitle": "Chơi dò mìn 3D thế nào?",
+    "rulesDesc": "Điều kiện thắng giống dò mìn cổ điển: số đếm mìn lân cận, mở hết mọi ô an toàn là thắng. Khác biệt nằm ở chữ \"lân cận\" — tính theo hình học 3D: ô trên cạnh giáp cả mặt bên cạnh, ô ở đỉnh chạm ba mặt cùng lúc. Thao tác giữ nguyên: nhấp để mở, nhấp phải hoặc giữ lâu để cắm cờ, nhấp đúp vào ô số để mở hàng loạt.",
+    "guidesTitle": "Đọc thêm",
+    "faqTitle": "Câu hỏi thường gặp về dò mìn 3D",
+    "faqItems": [
+      {
+        "q": "Luật có giống dò mìn thường không?",
+        "a": "Giống: số đếm mìn lân cận và bạn thắng khi mở hết mọi ô an toàn. Chỉ có quan hệ kề thay đổi: ô bên kia cạnh và quanh đỉnh cũng được tính."
+      },
+      {
+        "q": "Các ô trên khối Rubik kề nhau thế nào?",
+        "a": "Mỗi mặt là lưới n×n, tổng cộng 6n² ô. Hai ô dùng chung bất kỳ đỉnh 3D nào là kề nhau: 8 ô lân cận trong mặt và trên cạnh, 7 cho tám ô ở đỉnh khối."
+      },
+      {
+        "q": "Quả bóng có bao nhiêu ô?",
+        "a": "Quả bóng cổ điển là khối nhị thập diện cụt với 32 mặt: 12 hình ngũ giác và 20 hình lục giác. Ngũ giác có 5 ô kề, lục giác có 6 — bàn nhỏ nhưng chặt chẽ."
+      },
+      {
+        "q": "Chơi trên điện thoại thế nào?",
+        "a": "Kéo một ngón để xoay, chụm để thu phóng; chạm để mở, giữ khoảng 380 ms để cắm cờ. Đổi kiểu bàn cờ và độ khó bất kỳ lúc nào."
+      }
+    ]
+  },
+  "spatial": {
+    "restart": "Ván mới",
+    "variant": "Kiểu bàn cờ",
+    "cube": "Khối Rubik",
+    "football": "Bóng đá",
+    "difficulty": "Độ khó",
+    "easy": "Dễ",
+    "medium": "Vừa",
+    "hard": "Khó",
+    "learning": "Chế độ học",
+    "hint": "Kéo để xoay · Lăn để thu phóng · Nhấp để mở · Nhấp phải để cắm cờ · Nhấp đúp để mở hàng loạt · Giữ lâu để cắm cờ trên điện thoại"
   }
 }

@@ -40,6 +40,8 @@ function patchLocaleGameHtmlAssets() {
     ...locales.map((lang) =>
       path.join(distDir, lang, 'unblocked', 'index.html'),
     ),
+    path.join(distDir, '3d', 'index.html'),
+    ...locales.map((lang) => path.join(distDir, lang, '3d', 'index.html')),
   ];
 
   for (const file of targets) {
@@ -87,6 +89,14 @@ for (const reserved of [
   'de/unblocked/index.html',
   'pt/unblocked/index.html',
   'fr/unblocked/index.html',
+  '3d/index.html',
+  'en/3d/index.html',
+  'es/3d/index.html',
+  'ru/3d/index.html',
+  'vi/3d/index.html',
+  'de/3d/index.html',
+  'pt/3d/index.html',
+  'fr/3d/index.html',
 ]) {
   if (existsSync(path.join(contentDistDir, reserved))) {
     console.error(`site/dist/${reserved} 与游戏 SPA 页面冲突，请移除该页面`);
@@ -132,6 +142,20 @@ const urls = [
     '/de/unblocked/',
     '/pt/unblocked/',
     '/fr/unblocked/',
+  ].map((loc) => ({
+    loc,
+    priority: '0.8',
+  })),
+  // 游戏多语言立体扫雷独立落地页由 public/(<lang>/)3d/index.html 提供静态文件
+  ...[
+    '/3d/',
+    '/en/3d/',
+    '/es/3d/',
+    '/ru/3d/',
+    '/vi/3d/',
+    '/de/3d/',
+    '/pt/3d/',
+    '/fr/3d/',
   ].map((loc) => ({
     loc,
     priority: '0.8',

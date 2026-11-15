@@ -12,6 +12,16 @@
 - **求解器数值坑**：`byK`/`mineCountsByK` 必须用稠密数组——稀疏数组空洞是 `undefined`，求和变 `NaN` 后 `NaN > 0` 为假，会静默走兜底分支且无报错；贝叶斯展开中 `byK` 相消但分量解总数 `total` 不相消，逐格后验必须除以 `Z × total_i`（漏除表现为概率 > 1，量级恰为整数倍 total）。
 - **后台精算**：同步只给近似的大分量，用 `createForcedRefiner` 在 `requestIdleCallback`（Safari 退化为 `setTimeout`）分片补找 forced，找到即覆盖显示。`refinedMap` 只对当前 `boardVersion` 有效，开格变化即作废；插旗/拔旗不改变约束，不作废。
 - **依赖纪律**：`probResult` 只依赖"哪些格子已开"（`opened` + `isOpen` 遍历），插旗不触发重算——之前每次点旗全盘枚举是卡顿来源之一。
+- **立体棋盘接入（2026-11）**：`computeProbabilities`/`createForcedRefiner` 的 options 支持 `neighborsOf(index)` 注入任意邻接函数，透传给 `buildConstraints`（其内部是全求解器唯一消费 row/column 的地方），缺省回退矩形 8 邻域——现有 2D 调用零影响。
+
+## 立体扫雷（`src/geometry` + `src/spatial`）
+
+- **几何抽象**：`BoardGeometry { size, neighborsOf, patches }`，patches（3D 多边形面片）与邻接表同源——`adjacency.ts` 把所有面片顶点量化合并（×1e4 取整，远小于最小格距 1/9），**共享任一顶点即相邻**（2D 8 邻域的立体类比）。`requireSharedEdge` 参数为形状库预留（d60/d120 等每顶点 5+ 面相会的骰子形需退化为仅共边）。注意：截角二十面体每个顶点恰 3 面相会且两两共边，共点与共边两种规则在该形状上等价（五边形 5 邻、六边形 6 邻），不要想当然套 2D 8 邻域的度数。
+- **生成式几何踩坑**：截角二十面体由二十面体棱 1/3 截角生成；五边形顶点按绕轴方位角排序时，切向基必须先与轴**正交**（直接取坐标轴做 t1 在轴≈该轴方向时歪斜，atan2 排序错乱、五边形边对不上六边形边，表现为邻接度数减半）。测试用欧拉公式 V−E+F=2（60−90+32=2）做拓扑守卫。
+- **对局核心独立**：`board-core.ts` 纯数据函数（几何驱动布雷/级联/chord/胜负），不动 `gameStore.js`——它与 `gridItemRefs` 组件实例强耦合，重构风险大。立体级联返回 BFS 分层（`revealLayers`），由 `spatialStore` 按 25ms/层调度，与 2D 涟漪节奏一致；级联会把边界数字格一并翻开（雷不入层），胜负判定用 `isWin` 在每层应用后检查。
+- **渲染选型**：three.js + CanvasTexture，不用逐实例材质——魔方 6 面各一张 n×n 画布（数字/旗/雷/浮雕/热力全 canvas 2D 绘制），多面体用通用 atlas（`polyhedron-texture.ts`，每面多边形 tile + 顶点 UV，形状库复用）。**CanvasTexture 默认 flipY=true**：画布底行对应 UV v=0，故魔方 row 0 画在画布底部；atlas 关闭 flipY 用 v=y/H。three.js 仅被 `spatial-game.vue` 动态 import（主 bundle 不膨胀，`spatial-scene` chunk ~550KB）。
+- **场景切换坑**：`clearBoard` 必须同时移除可拾取 mesh 与不可拾取 extras（魔方深色内核）——曾因内核残留把半径 1 的足球整个罩进 1.98 的黑盒里。新形状接入 = 1 个几何文件 + levels.ts 一条预设 + （如非魔方）复用 atlas。
+- **/3d 落地页**：走 unblocked 先例全管线（8 壳 + seo-meta + vite closeBundle + merge-dist 三处硬编码 + 守卫测试）。`App.vue` 的 isUnblocked 布尔泛化为 `pageKind`（`seo-meta.js` 的 `LANDING_PAGES` 注册表 + `pageKindFromPath`），AppHeader 按 pageKind 保路径切换语言。HTML id 不能以数字开头（`#3d-faq` 非法，用 `#spatial-faq`）。e2e 在无外网沙箱会因 AdSense 请求挂起阻塞 load 事件，两个 spec 顶部已 `page.route` 屏蔽 Google 域。
 
 ## 复盘链路
 
@@ -27,7 +37,7 @@
 
 ## 多语言
 
-- 游戏 UI 与内容子站全栈对齐 **8 语言**（`zh/en/es/ru/vi/de/pt/fr`）：游戏侧为 `src/locales/*.json` + `src/i18n.js` + `public/<lang>/index.html` 与 `public/(<lang>/)unblocked/index.html`（独立全屏 SPA 落地页，彻底废弃 iframe 方案）；内容侧为 `site/src/pages`（每语种 3 页：`guide/how-to-play`、`guide/google-minesweeper`、`tools/probability-calculator`，整站 `sitemap.xml` 共 40 个 URL）。`site/src/i18n.ts` 的 `gameHomePath()` 按语言返回对应游戏首页。
+- 游戏 UI 与内容子站全栈对齐 **8 语言**（`zh/en/es/ru/vi/de/pt/fr`）：游戏侧为 `src/locales/*.json` + `src/i18n.js` + `public/<lang>/index.html` 与 `public/(<lang>/)unblocked/index.html`、`public/(<lang>/)3d/index.html`（独立全屏 SPA 落地页，彻底废弃 iframe 方案）；内容侧为 `site/src/pages`（每语种 3 页：`guide/how-to-play`、`guide/google-minesweeper`、`tools/probability-calculator`，整站 `sitemap.xml` 共 48 个 URL）。`site/src/i18n.ts` 的 `gameHomePath()` 按语言返回对应游戏首页。
 - **Unblocked 独立落地页架构决策**：`/unblocked/` 与各语种 `/<lang>/unblocked/` 原本套用 Astro 文章模板内嵌 `<iframe src="/">`，导致棋盘被截断、双重顶栏和双重滚动条。改造后直接作为游戏 SPA 的独立全屏落地页（无 iframe、无文章壳、全尺寸棋盘舒展展开），通过定制专属的 Title、Description、Keywords 与 `#ssr-hero` 预渲染块承接海外及本土 SEO 流量，并在语言切换时保持在 unblocked 路径上无缝跳转。
 - **核心游戏组件与多页面 SEO 文案解耦**：原本 `App.vue` 混合了 340+ 行游戏主循环、顶栏逻辑与固化的首页长文，导致 `/unblocked/` 加载时在棋盘下方显示了 100% 相同的首页教程，产生严重的搜索引擎重复页面 / 门页风险。拆分后：
   - `minesweeper-game.vue`：独立封装操作区（Toolbar）、棋盘网格（`#stage`）、局后复盘图表（`operation-chart`）与全局快捷键（F2/H/L），高内聚纯粹；

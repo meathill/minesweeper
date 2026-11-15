@@ -21,6 +21,27 @@ export const HTML_LANG = {
   fr: 'fr',
 };
 
+// 独立落地页清单：前缀 + i18n 命名空间。新增落地页在此登记，
+// App.vue / app-header.vue / updateSeoMeta 均按 pageKind 分支。
+export const LANDING_PAGES = {
+  unblocked: { prefix: '/unblocked' },
+  '3d': { prefix: '/3d' },
+};
+
+/** 页面类型判定：语言壳是静态文件，SPA 挂载后按 pathname 切内容组件 */
+export function pageKindFromPath(pathname) {
+  const path = typeof pathname === 'string' ? pathname : '/';
+  for (const kind of Object.keys(LANDING_PAGES)) {
+    if (path.includes(LANDING_PAGES[kind].prefix)) return kind;
+  }
+  return 'home';
+}
+
+/** 落地页在指定语言下的规范路径（zh 用根路径） */
+export function landingPathFor(kind, code) {
+  return code === 'zh' ? `/${kind}/` : `/${code}/${kind}/`;
+}
+
 /** 游戏壳的语言只看路径。浏览器语言和 localStorage 不能改 canonical。 */
 export function localeFromPath(pathname) {
   const path = pathname || '/';
@@ -32,23 +53,26 @@ export function localeFromPath(pathname) {
   return prefixed?.code ?? 'zh';
 }
 
+// 各页面类型的 i18n 文案命名空间
+const PAGE_I18N_NS = {
+  home: 'meta',
+  unblocked: 'unblocked',
+  '3d': 'threeD',
+};
+
 export function updateSeoMeta(loc, t) {
-  const isUnblocked =
-    typeof window !== 'undefined' &&
-    window.location.pathname.includes('/unblocked');
+  const kind = pageKindFromPath(
+    typeof window !== 'undefined' ? window.location.pathname : '/',
+  );
+  const isLanding = kind !== 'home';
   const homePath = LOCALES.find((item) => item.code === loc)?.path ?? '/';
-  const pagePath = isUnblocked
-    ? loc === 'zh'
-      ? '/unblocked/'
-      : `/${loc}/unblocked/`
-    : homePath;
+  const pagePath = isLanding ? landingPathFor(kind, loc) : homePath;
   const pageUrl = `https://minesweeper.meathill.com${pagePath}`;
-  const title = isUnblocked ? t('unblocked.title') : t('meta.title');
-  const desc = isUnblocked ? t('unblocked.description') : t('meta.description');
-  const ogTitle = isUnblocked ? t('unblocked.ogTitle') : t('meta.ogTitle');
-  const ogDesc = isUnblocked
-    ? t('unblocked.ogDescription')
-    : t('meta.ogDescription');
+  const ns = PAGE_I18N_NS[kind];
+  const title = t(`${ns}.title`);
+  const desc = t(`${ns}.description`);
+  const ogTitle = t(`${ns}.ogTitle`);
+  const ogDesc = t(`${ns}.ogDescription`);
 
   document.title = title;
   document
@@ -82,11 +106,7 @@ export function updateSeoMeta(loc, t) {
       link.hreflang = code;
       document.head.appendChild(link);
     }
-    const targetPath = isUnblocked
-      ? code === 'zh'
-        ? '/unblocked/'
-        : `/${code}/unblocked/`
-      : path;
+    const targetPath = isLanding ? landingPathFor(kind, code) : path;
     link.href = `https://minesweeper.meathill.com${targetPath}`;
   }
   let linkX = document.querySelector('link[hreflang="x-default"]');
@@ -96,7 +116,7 @@ export function updateSeoMeta(loc, t) {
     linkX.hreflang = 'x-default';
     document.head.appendChild(linkX);
   }
-  linkX.href = isUnblocked
-    ? 'https://minesweeper.meathill.com/unblocked/'
+  linkX.href = isLanding
+    ? `https://minesweeper.meathill.com/${kind}/`
     : 'https://minesweeper.meathill.com/';
 }

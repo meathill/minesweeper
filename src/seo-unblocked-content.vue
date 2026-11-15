@@ -20,7 +20,7 @@ const guideLinks = computed(() => {
     <h3 class="text-xl font-bold mt-8 mb-3">{{ t('unblockedContent.featuresTitle') }}</h3>
     <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
       <li v-for="(item, idx) in features" :key="idx">
-        <strong>{{ item.title }}</strong>：{{ item.desc }}
+        <strong>{{ item.title }}</strong>{{ t('seo.featureSep') }}{{ item.desc }}
       </li>
     </ul>
 

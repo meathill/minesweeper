@@ -112,10 +112,15 @@
       {
         "label": "Buscaminas online — jugar sin descargar",
         "href": "/es/unblocked/"
+      },
+      {
+        "label": "Buscaminas 3D: cubo y balón",
+        "href": "/es/3d/"
       }
     ],
     "guidesTitle": "Guías y herramientas",
-    "keywords": "Palabras clave: Meathill Minesweeper · aprender jugando · probabilidad de mina · trucos buscaminas · tutorial · sin clic derecho · trackpad · Modo Aprendizaje · eficiencia de decisión"
+    "keywords": "Palabras clave: Meathill Minesweeper · aprender jugando · probabilidad de mina · trucos buscaminas · tutorial · sin clic derecho · trackpad · Modo Aprendizaje · eficiencia de decisión",
+    "featureSep": ": "
   },
   "faq": {
     "title": "Preguntas frecuentes",
@@ -206,5 +211,68 @@
       }
     ],
     "guidesTitle": "Guías y herramientas"
+  },
+  "threeD": {
+    "title": "Buscaminas 3D online - cubo mágico y balón de fútbol",
+    "description": "Juega al buscaminas 3D en tu navegador: el modo cubo envuelve el tablero en seis caras (hasta 9x9x6, 486 casillas) y el modo balón barre un poliedro de 32 caras. Gira y razona entre caras. Tres dificultades, mapa de calor de probabilidades y sin descargas.",
+    "ogTitle": "Buscaminas 3D online - cubo y balón de fútbol",
+    "ogDescription": "Buscaminas en cubo y balón: gira, haz zoom y razona entre caras. Tres dificultades y mapa de calor de probabilidades, al instante."
+  },
+  "threeDContent": {
+    "title": "Buscaminas 3D: tableros de cubo y balón",
+    "lede": "Las reglas clásicas del buscaminas sobre tableros que ya no son rectángulos planos: las seis caras de un cubo mágico o un balón de 32 caras. Sigues abriendo con clic y marcando con clic derecho, pero la deducción cruza aristas y vértices: cada partida es un puzle espacial.",
+    "featuresTitle": "Qué hace diferente al buscaminas 3D",
+    "features": [
+      {
+        "title": "Tablero cúbico, tres dificultades",
+        "desc": "Empieza en 4x4x6 (96 casillas), avanza a 7x7x6 (294) y enfréntate al 9x9x6 (486 casillas, 99 minas): recuentos y densidad como en los tres niveles clásicos."
+      },
+      {
+        "title": "Tablero balón de 32 caras",
+        "desc": "12 pentágonos y 20 hexágonos: pocas casillas pero adyacencia densa, partidas rápidas de uno o dos minutos."
+      },
+      {
+        "title": "Adyacencia por vértice compartido",
+        "desc": "Las vecindades se calculan con geometría 3D: dos casillas que compartan cualquier vértice son vecinas, el análogo espacial estricto de la vecindad 8."
+      },
+      {
+        "title": "Girar libremente + mapa de calor",
+        "desc": "Arrastra para girar y usa la rueda para el zoom; el modo aprendizaje tiñe cada casilla oculta con su probabilidad de mina."
+      }
+    ],
+    "rulesTitle": "Cómo se juega al buscaminas 3D",
+    "rulesDesc": "La condición de victoria coincide con el buscaminas clásico: los números cuentan minas vecinas y ganas al abrir todas las casillas seguras. La diferencia está en qué significa \"vecina\": se calcula en 3D, así que las casillas de arista alcanzan las caras vecinas y las de esquina tocan tres caras a la vez. Los controles no cambian: clic para abrir, clic derecho o toque largo para bandera, doble clic sobre un número abierto para abrir en cadena.",
+    "guidesTitle": "Lecturas relacionadas",
+    "faqTitle": "Preguntas frecuentes del buscaminas 3D",
+    "faqItems": [
+      {
+        "q": "¿Las reglas son las mismas que las del buscaminas normal?",
+        "a": "Sí: los números cuentan minas vecinas y ganas al abrir todas las casillas seguras. Solo cambia la adyacencia: también cuentan las casillas al otro lado de aristas y vértices."
+      },
+      {
+        "q": "¿Cómo se relacionan las casillas del cubo?",
+        "a": "Cada cara es una malla de n×n, con 6n² casillas en total. Dos casillas que compartan cualquier vértice 3D son vecinas: 8 vecinos en cara y arista, 7 en las ocho esquinas."
+      },
+      {
+        "q": "¿Cuántas casillas tiene el balón?",
+        "a": "El balón clásico es un icosaedro truncado de 32 caras: 12 pentágonos y 20 hexágonos. Cada pentágono tiene 5 vecinos y cada hexágono 6: tableros pequeños y partidas ajustadas."
+      },
+      {
+        "q": "¿Cómo se juega en el móvil?",
+        "a": "Arrastra con un dedo para girar y pellizca para el zoom; toca para abrir y mantén pulsado (unos 380 ms) para poner bandera. Cambia de variante y dificultad cuando quieras."
+      }
+    ]
+  },
+  "spatial": {
+    "restart": "Nueva partida",
+    "variant": "Variante",
+    "cube": "Cubo",
+    "football": "Balón",
+    "difficulty": "Dificultad",
+    "easy": "Fácil",
+    "medium": "Medio",
+    "hard": "Difícil",
+    "learning": "Modo aprendizaje",
+    "hint": "Arrastra para girar · Rueda para zoom · Clic para abrir · Clic derecho para bandera · Doble clic para abrir en cadena · Toque largo para bandera en móvil"
   }
 }

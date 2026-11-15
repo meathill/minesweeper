@@ -112,10 +112,15 @@
       {
         "label": "Minesweeper online — sofort spielen",
         "href": "/de/unblocked/"
+      },
+      {
+        "label": "3D-Minesweeper: Würfel & Fußball",
+        "href": "/de/3d/"
       }
     ],
     "guidesTitle": "Anleitungen & Werkzeuge",
-    "keywords": "Schlüsselwörter: Meathill Minesweeper · lernen beim Spielen · Minenwahrscheinlichkeit · Minesweeper Tipps · Anleitung · ohne rechte Maustaste · Trackpad · Lernmodus · Entscheidungseffizienz"
+    "keywords": "Schlüsselwörter: Meathill Minesweeper · lernen beim Spielen · Minenwahrscheinlichkeit · Minesweeper Tipps · Anleitung · ohne rechte Maustaste · Trackpad · Lernmodus · Entscheidungseffizienz",
+    "featureSep": ": "
   },
   "faq": {
     "title": "Häufige Fragen",
@@ -206,5 +211,68 @@
       }
     ],
     "guidesTitle": "Anleitungen & Tools"
+  },
+  "threeD": {
+    "title": "3D-Minesweeper online - Würfel- und Fußball-Minesweeper",
+    "description": "3D-Minesweeper direkt im Browser: Der Würfel-Modus legt das Feld um alle sechs Seiten (bis 9x9x6, 486 Zellen), der Fußball-Modus räumt einen 32-Flächen-Körper. Drehen und logisch über Kanten hinweg folgern. Drei Schwierigkeiten, Wahrscheinlichkeits-Heatmap, ohne Download.",
+    "ogTitle": "3D-Minesweeper online - Würfel- und Fußball-Minesweeper",
+    "ogDescription": "Minesweeper auf Würfel und Fußball: drehen, zoomen und über Flächen hinweg folgern. Drei Schwierigkeiten und Wahrscheinlichkeits-Heatmap, sofort spielbar."
+  },
+  "threeDContent": {
+    "title": "3D-Minesweeper: Würfel- und Fußball-Bretter",
+    "lede": "Klassische Minesweeper-Regeln auf Brettern, die keine flachen Rechtecke mehr sind: die sechs Seiten eines Zauberwürfels oder ein Fußball mit 32 Flächen. Aufdecken und Flaggen bleiben wie gewohnt, aber die Folgerung läuft über Kanten und Ecken – jede Runde ist ein räumliches Puzzle.",
+    "featuresTitle": "Was 3D-Minesweeper anders macht",
+    "features": [
+      {
+        "title": "Würfelbrett, drei Schwierigkeiten",
+        "desc": "Starte mit 4x4x6 (96 Zellen), weiter zu 7x7x6 (294) und zur Herausforderung 9x9x6 (486 Zellen, 99 Minen) – Zellzahlen und Dichte wie in den drei klassischen Stufen."
+      },
+      {
+        "title": "Fußball mit 32 Flächen",
+        "desc": "12 Fünfecke und 20 Sechsecke: wenige Zellen, aber dichte Nachbarschaft – schnelle Partien von ein bis zwei Minuten."
+      },
+      {
+        "title": "Nachbarschaft über gemeinsame Punkte",
+        "desc": "Nachbarschaft wird aus der 3D-Geometrie berechnet: Zellen mit gemeinsamem Punkt sind Nachbarn – die strikte räumliche Entsprechung der klassischen 8-Nachbarn-Regel."
+      },
+      {
+        "title": "Frei drehen + Wahrscheinlichkeits-Heatmap",
+        "desc": "Ziehen zum Drehen, scrollen zum Zoomen; der Lernmodus färbt jede verdeckte Zelle mit ihrer Minenwahrscheinlichkeit."
+      }
+    ],
+    "rulesTitle": "Wie spielt man 3D-Minesweeper?",
+    "rulesDesc": "Die Gewinnbedingung entspricht dem klassischen Minesweeper: Zahlen zählen angrenzende Minen, gewonnen ist, wenn alle sicheren Zellen offen liegen. Der Unterschied liegt darin, was „angrenzend\" heißt – berechnet in 3D: Randzellen greifen auf Nachbarflächen über, Eckzellen berühren drei Flächen zugleich. Die Steuerung bleibt gleich: Klick deckt auf, Rechtsklick oder langes Tippen setzt die Flagge, Doppelklick auf eine offene Zahl spielt die Kette.",
+    "guidesTitle": "Weiterlesen",
+    "faqTitle": "Häufige Fragen zu 3D-Minesweeper",
+    "faqItems": [
+      {
+        "q": "Sind die Regeln dieselben wie beim normalen Minesweeper?",
+        "a": "Ja – Zahlen zählen angrenzende Minen, gewonnen ist bei allen sicheren Zellen. Nur die Nachbarschaft ändert sich: Zellen hinter Kanten und an Ecken zählen mit."
+      },
+      {
+        "q": "Wie sind die Zellen des Würfels Nachbarn?",
+        "a": "Jede Seite ist ein n×n-Gitter, insgesamt 6n² Zellen. Zwei Zellen mit gemeinsamem 3D-Punkt sind Nachbarn: 8 Nachbarn innerhalb der Fläche und an Kanten, 7 an den acht Ecken."
+      },
+      {
+        "q": "Wie viele Zellen hat der Fußball?",
+        "a": "Der klassische Fußball ist ein abgestumpfter Ikosaeder mit 32 Flächen: 12 Fünfecke und 20 Sechsecke. Fünfecke haben 5 Nachbarn, Sechsecke 6 – kleine Bretter, enge Partien."
+      },
+      {
+        "q": "Wie spiele ich auf dem Handy?",
+        "a": "Mit einem Finger ziehen zum Drehen, auf- und zuziehen zum Zoomen; tippen deckt auf, etwa 380 ms gedrückt halten setzt die Flagge. Form und Schwierigkeit lassen sich jederzeit wechseln."
+      }
+    ]
+  },
+  "spatial": {
+    "restart": "Neues Spiel",
+    "variant": "Form",
+    "cube": "Würfel",
+    "football": "Fußball",
+    "difficulty": "Schwierigkeit",
+    "easy": "Leicht",
+    "medium": "Mittel",
+    "hard": "Schwer",
+    "learning": "Lernmodus",
+    "hint": "Ziehen zum Drehen · Scrollen zum Zoomen · Klick zum Aufdecken · Rechtsklick für Flagge · Doppelklick zum Kettenspiel · Langes Tippen für Flagge auf dem Handy"
   }
 }

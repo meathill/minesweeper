@@ -7,6 +7,7 @@ const PAGES = [
   'site/src/pages/guide/google-minesweeper.astro',
   'site/src/pages/guide/how-to-play.astro',
   'public/unblocked/index.html',
+  'public/3d/index.html',
 ];
 
 describe('中文内容页 description', () => {

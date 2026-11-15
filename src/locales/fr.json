@@ -112,10 +112,15 @@
       {
         "label": "Démineur en ligne gratuit — jouer sans téléchargement",
         "href": "/fr/unblocked/"
+      },
+      {
+        "label": "Démineur 3D : cube et ballon",
+        "href": "/fr/3d/"
       }
     ],
     "guidesTitle": "Guides et outils",
-    "keywords": "Mots-clés : Meathill Minesweeper · Démineur · apprendre en jouant · probabilité de mine · astuces démineur · sans clic droit · trackpad · Mode Apprentissage · efficacité de décision"
+    "keywords": "Mots-clés : Meathill Minesweeper · Démineur · apprendre en jouant · probabilité de mine · astuces démineur · sans clic droit · trackpad · Mode Apprentissage · efficacité de décision",
+    "featureSep": " : "
   },
   "faq": {
     "title": "Questions fréquentes",
@@ -206,5 +211,68 @@
       }
     ],
     "guidesTitle": "Guides et stratégies"
+  },
+  "threeD": {
+    "title": "Démineur 3D en ligne - Rubik's cube et ballon de foot",
+    "description": "Jouez au démineur 3D dans votre navigateur : le mode cube enveloppe la grille sur les six faces (jusqu'à 9x9x6, 486 cases), le mode ballon démine un polyèdre à 32 faces. Tournez et raisonnez à travers les arêtes. Trois niveaux, carte de chaleur des probabilités, sans installation.",
+    "ogTitle": "Démineur 3D en ligne - Rubik's cube et ballon de foot",
+    "ogDescription": "Démineur sur cube et ballon : tournez, zoomez et raisonnez à travers les faces. Trois niveaux et carte de chaleur des probabilités, aussitôt."
+  },
+  "threeDContent": {
+    "title": "Démineur 3D : plateaux cube et ballon",
+    "lede": "Les règles classiques du démineur sur des plateaux qui ne sont plus des rectangles plats : les six faces d'un Rubik's cube ou un ballon à 32 faces. On révèle au clic gauche et on marque au clic droit, mais le raisonnement traverse arêtes et sommets — chaque partie est un puzzle spatial.",
+    "featuresTitle": "Ce qui change avec le démineur 3D",
+    "features": [
+      {
+        "title": "Plateau cube, trois niveaux",
+        "desc": "Commencez au 4x4x6 (96 cases), passez au 7x7x6 (294) puis au 9x9x6 (486 cases, 99 mines) — effectifs et densité comme les trois niveaux classiques."
+      },
+      {
+        "title": "Ballon à 32 faces",
+        "desc": "12 pentagones et 20 hexagones : peu de cases mais une adjacency dense — des parties rapides d'une à deux minutes."
+      },
+      {
+        "title": "Voisinage par sommet partagé",
+        "desc": "Les voisinages sont calculés par la géométrie 3D : deux cases partageant un sommet quelconque sont voisines — l'analogue spatial exact de la règle des 8 voisines."
+      },
+      {
+        "title": "Rotation libre + carte de chaleur",
+        "desc": "Glissez pour tourner, molette pour zoomer ; le mode apprentissage teinte chaque case cachée de sa probabilité de mine."
+      }
+    ],
+    "rulesTitle": "Comment jouer au démineur 3D ?",
+    "rulesDesc": "La condition de victoire est celle du démineur classique : les chiffres comptent les mines voisines et on gagne en révélant toutes les cases sûres. La différence tient au sens de « voisine » — calculé en 3D : les cases d'arête atteignent les faces voisines et les cases de sommet touchent trois faces à la fois. Les commandes restent les mêmes : clic pour révéler, clic droit ou appui long pour drapeau, double-clic sur un chiffre pour révéler en chaîne.",
+    "guidesTitle": "Pour aller plus loin",
+    "faqTitle": "FAQ du démineur 3D",
+    "faqItems": [
+      {
+        "q": "Les règles sont-elles les mêmes que celles du démineur classique ?",
+        "a": "Oui — les chiffres comptent les mines voisines et la victoire vient en révélant toutes les cases sûres. Seul le voisinage change : les cases derrière les arêtes et autour des sommets comptent aussi."
+      },
+      {
+        "q": "Comment les cases du cube sont-elles voisines ?",
+        "a": "Chaque face est une grille n×n, soit 6n² cases au total. Deux cases partageant n'importe quel sommet 3D sont voisines : 8 voisines dans la face et sur les arêtes, 7 aux huit coins."
+      },
+      {
+        "q": "Combien de cases a le ballon ?",
+        "a": "Le ballon classique est un icosaèdre tronqué à 32 faces : 12 pentagones et 20 hexagones. Un pentagone a 5 voisines, un hexagone 6 — petits plateaux, parties serrées."
+      },
+      {
+        "q": "Comment jouer sur mobile ?",
+        "a": "Glissez à un doigt pour tourner, pincez pour zoomer ; touchez pour révéler, appuyez environ 380 ms pour un drapeau. Forme et niveau se changent à tout moment."
+      }
+    ]
+  },
+  "spatial": {
+    "restart": "Nouvelle partie",
+    "variant": "Forme",
+    "cube": "Rubik's cube",
+    "football": "Ballon",
+    "difficulty": "Difficulté",
+    "easy": "Facile",
+    "medium": "Moyen",
+    "hard": "Difficile",
+    "learning": "Mode apprentissage",
+    "hint": "Glisser pour tourner · Molette pour zoomer · Clic pour révéler · Clic droit pour drapeau · Double-clic pour révéler en chaîne · Appui long pour drapeau sur mobile"
   }
 }

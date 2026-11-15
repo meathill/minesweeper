@@ -41,8 +41,10 @@ function googleAnalyticsPlugin() {
       for (const code of GAME_LOCALES) {
         patchFile(path.join(outDir, code, 'index.html'));
         patchFile(path.join(outDir, code, 'unblocked', 'index.html'));
+        patchFile(path.join(outDir, code, '3d', 'index.html'));
       }
       patchFile(path.join(outDir, 'unblocked', 'index.html'));
+      patchFile(path.join(outDir, '3d', 'index.html'));
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -51,14 +53,15 @@ function googleAnalyticsPlugin() {
           return;
         }
         const url = req.url?.split('?')[0] ?? '';
-        const unblockedMatch = url.match(
-          /^\/(?:(en|es|ru|vi|de|pt|fr)\/)?unblocked(?:\/(?:index\.html)?)?$/,
+        const landingMatch = url.match(
+          /^\/(?:(en|es|ru|vi|de|pt|fr)\/)?(unblocked|3d)(?:\/(?:index\.html)?)?$/,
         );
-        if (unblockedMatch) {
-          const lang = unblockedMatch[1];
+        if (landingMatch) {
+          const lang = landingMatch[1];
+          const landing = landingMatch[2];
           const file = lang
-            ? path.join(root, 'public', lang, 'unblocked', 'index.html')
-            : path.join(root, 'public', 'unblocked', 'index.html');
+            ? path.join(root, 'public', lang, landing, 'index.html')
+            : path.join(root, 'public', landing, 'index.html');
           if (existsSync(file)) {
             const html = applyGoogleAnalytics(
               readFileSync(file, 'utf8'),

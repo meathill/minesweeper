@@ -20,7 +20,7 @@ function buildConstraints(
   grid,
   row,
   column,
-  { trustFlags = false, constrainZeroCells = false } = {},
+  { trustFlags = false, constrainZeroCells = false, neighborsOf = null } = {},
 ) {
   const constraints = [];
   let hasContradiction = false;
@@ -29,7 +29,10 @@ function buildConstraints(
     if (!cell.isOpen) continue;
     const count = cell.count || 0;
     if (count === 0 && !constrainZeroCells) continue;
-    const neighbors = getNeighbors(idx, row, column);
+    // neighborsOf：立体棋盘注入的邻接函数（共点规则等）；缺省回退矩形 8 邻域
+    const neighbors = neighborsOf
+      ? neighborsOf(idx)
+      : getNeighbors(idx, row, column);
     const unknown = [];
     let adjacentFlags = 0;
     for (const n of neighbors) {
@@ -543,8 +546,16 @@ const REFINE_QUICK_NODES = 1000;
 // 为同步算出近似值的大分量创建后台精算器。
 // 按变量分片推进，可随时中断丢弃（调用方用版本号判定过期）。
 // 同步已确定（decidedSet）的格子直接跳过。
-export function createForcedRefiner(grid, row, column, skipSet = new Set()) {
-  const { constraints: rawConstraints } = buildConstraints(grid, row, column);
+export function createForcedRefiner(
+  grid,
+  row,
+  column,
+  skipSet = new Set(),
+  options = {},
+) {
+  const { constraints: rawConstraints } = buildConstraints(grid, row, column, {
+    neighborsOf: options.neighborsOf,
+  });
   // 传播先行：O(n) 定死的格子第一步就交付，不占用搜索预算
   const { decided: propDecided, constraints: simplified } =
     propagateConstraints(rawConstraints);
@@ -667,7 +678,11 @@ export function computeProbabilities(
     ? bombNumber - flaggedCells.length
     : bombNumber;
   const { constraints: rawConstraints, hasContradiction: rawContradiction } =
-    buildConstraints(grid, row, column, { trustFlags, constrainZeroCells });
+    buildConstraints(grid, row, column, {
+      trustFlags,
+      constrainZeroCells,
+      neighborsOf: options.neighborsOf,
+    });
 
   const frontierSet = new Set();
   for (const c of rawConstraints) for (const v of c.vars) frontierSet.add(v);

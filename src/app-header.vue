@@ -6,14 +6,15 @@ import CossDropdown from './coss-dropdown.vue';
 import BrandSiteSwitcher from './brand-site-switcher.vue';
 import { Levels } from './data';
 import { useGameStore } from './store/gameStore';
-import { LOCALES, updateSeoMeta } from './seo-meta.js';
+import { LOCALES, landingPathFor, updateSeoMeta } from './seo-meta.js';
 import { setLocale } from './i18n.js';
 import { trackEvent } from './analytics.js';
 
 const props = defineProps({
-  isUnblocked: {
-    type: Boolean,
-    default: false,
+  // 页面类型：home / unblocked / 3d（落地页切换语言时保持同页路径）
+  pageKind: {
+    type: String,
+    default: 'home',
   },
 });
 
@@ -22,18 +23,21 @@ const emit = defineEmits(['open-comments', 'locale-changed']);
 const { t, tm, locale } = useI18n();
 const game = useGameStore();
 
-const seoGuideLinks = computed(() => tm('seo.guides'));
+// 教程下拉过滤当前落地页自链（首页无自链条目，天然全量展示）
+const seoGuideLinks = computed(() => {
+  const all = tm('seo.guides') || [];
+  if (props.pageKind === 'home') return all;
+  const selfPath = landingPathFor(props.pageKind, locale.value);
+  return all.filter((item) => item.href !== selfPath);
+});
 
 function switchLocale(code, closeFn) {
   closeFn?.();
   if (code === locale.value) return;
   setLocale(code);
   const basePath = LOCALES.find((item) => item.code === code)?.path ?? '/';
-  const target = props.isUnblocked
-    ? code === 'zh'
-      ? '/unblocked/'
-      : `/${code}/unblocked/`
-    : basePath;
+  const target =
+    props.pageKind !== 'home' ? landingPathFor(props.pageKind, code) : basePath;
   if (location.pathname !== target) {
     history.pushState(null, '', target);
   }
@@ -43,8 +47,8 @@ function switchLocale(code, closeFn) {
 }
 
 function getLocaleHref(item) {
-  if (props.isUnblocked) {
-    return item.code === 'zh' ? '/unblocked/' : `/${item.code}/unblocked/`;
+  if (props.pageKind !== 'home') {
+    return landingPathFor(props.pageKind, item.code);
   }
   return item.path;
 }
