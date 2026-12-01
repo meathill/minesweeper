@@ -155,16 +155,16 @@
     "rights": "Apprendre en jouant."
   },
   "meta": {
-    "title": "Meathill Minesweeper - Démineur pour Apprendre en Jouant | Carte Thermique & Efficacité",
+    "title": "Démineur : apprenez en jouant avec carte thermique",
     "description": "Démineur moderne pour apprendre en jouant : sans clic droit, ouverture en chaîne au double-clic (optimisé Apple/trackpad), carte thermique de probabilité en direct et score d'efficacité 0-10. Facile/Moyen/Difficile + replay.",
-    "ogTitle": "Meathill Minesweeper - Démineur pour Apprendre en Jouant",
+    "ogTitle": "Démineur : apprenez en jouant avec carte thermique",
     "ogDescription": "Le Mode Apprentissage affiche une carte thermique 75 % vert-jaune-rouge par case et mesure RPM et efficacité — sans clic droit, double-clic sur trackpad.",
     "twitterDescription": "Visualisez la probabilité de chaque case et notez chaque décision — le Démineur qui fait vraiment progresser."
   },
   "unblocked": {
-    "title": "Démineur en ligne gratuit - Jouer dans le navigateur sans téléchargement - Meathill Minesweeper",
+    "title": "Démineur en ligne gratuit - jouer sans téléchargement",
     "description": "Jouez au Démineur directement dans votre navigateur : sans téléchargement, sans installation, sans compte, sans pop-up. Appui long pour poser un drapeau, 3 difficultés et Mode Apprentissage. Partie immédiate.",
-    "ogTitle": "Démineur en ligne gratuit - Jouer sans téléchargement",
+    "ogTitle": "Démineur en ligne gratuit - jouer sans téléchargement",
     "ogDescription": "Jouez au Démineur directement dans votre navigateur : sans téléchargement, sans installation, avec Mode Apprentissage."
   },
   "unblockedContent": {

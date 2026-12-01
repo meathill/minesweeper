@@ -155,16 +155,16 @@
     "rights": "Learn while playing."
   },
   "meta": {
-    "title": "Meathill Minesweeper - Learn While Playing | Heatmap & Efficiency",
+    "title": "Meathill Minesweeper - Learn While Playing | Heatmap",
     "description": "Modern learn-while-playing Minesweeper: no right-click, double-click chording (Apple/trackpad optimized), live mine probability heatmap and 0-10 efficiency scoring. Easy/Medium/Hard + replay.",
-    "ogTitle": "Meathill Minesweeper - Learn While Playing",
+    "ogTitle": "Meathill Minesweeper - Learn While Playing | Heatmap",
     "ogDescription": "Learn Mode shows 75% green-yellow-red heatmap per cell and tracks RPM + efficiency — no right-click, double-click to chord (Apple/trackpad optimized).",
     "twitterDescription": "See every cell's probability, score every decision — Minesweeper you can actually learn from."
   },
   "unblocked": {
-    "title": "Minesweeper Unblocked - Play Free in Your Browser - Meathill Minesweeper",
+    "title": "Minesweeper Unblocked - Play Free in Your Browser",
     "description": "Play Minesweeper unblocked directly in your browser: no download, no install, no account, no popups. Long-press to flag, no right-click needed, three difficulties plus Learn Mode. Free unblocked game.",
-    "ogTitle": "Minesweeper Unblocked - Play Free in Browser",
+    "ogTitle": "Minesweeper Unblocked - Play Free in Your Browser",
     "ogDescription": "Play Minesweeper unblocked directly in your browser: no download, no install, no account. Touch-friendly, three difficulties, and Learn Mode."
   },
   "unblockedContent": {

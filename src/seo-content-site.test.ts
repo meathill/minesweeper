@@ -218,16 +218,16 @@ describe('多语言内容子站与 SEO 验收约束', () => {
     }
   });
 
-  test('西语 /es/guide/google-minesweeper 满足精选摘要、2026 标题与三大本地化 FAQ', () => {
+  test('西语 /es/guide/google-minesweeper 满足精选摘要、意图清晰标题与三大本地化 FAQ', () => {
     const esSource = fs.readFileSync(
       resolveAstroPagePath('es', 'guide/google-minesweeper.astro'),
       'utf8',
     );
     assert.ok(
       esSource.includes(
-        'title="Buscaminas de Google: Cómo Jugar Gratis Online, Trucos y Controles (2026)"',
+        'title="Buscaminas de Google: cómo jugar y poner banderas"',
       ),
-      '西语 Title 必须匹配 2026 CTR 优化标题',
+      '西语 Title 必须匹配「如何玩 / 插旗」搜索意图',
     );
     const snippetMatch = esSource.match(
       /<p>\s*(El <strong>Buscaminas de Google<\/strong>[\s\S]*?)<\/p>/,
