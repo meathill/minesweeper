@@ -9,8 +9,8 @@
 }
 
 :root {
-  --column: 10;
-  --row: 10;
+  --column: 9;
+  --row: 9;
 }
 
 @media (prefers-color-scheme: dark) {

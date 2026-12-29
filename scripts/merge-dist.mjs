@@ -14,11 +14,12 @@ const distDir = path.join(rootDir, 'dist');
 const contentDistDir = path.join(rootDir, 'site', 'dist');
 const SITE_URL = 'https://minesweeper.meathill.com';
 
-/** 把 vite 注入到根 index.html 的 CSS/JS 资源同步到各语言首页（public 原样拷贝仍指向 /src/main.js） */
+/** 把 vite 注入到根 index.html 的 CSS/JS 资源同步到各语言首页，并按语种预加载对应语言包 chunk */
 function patchLocaleGameHtmlAssets() {
-  const mainHtml = readFileSync(path.join(distDir, 'index.html'), 'utf8');
+  const mainHtmlPath = path.join(distDir, 'index.html');
+  const mainHtml = readFileSync(mainHtmlPath, 'utf8');
   const cssLinks = [
-    ...mainHtml.matchAll(/<link\s+rel="stylesheet"[^>]*>/g),
+    ...mainHtml.matchAll(/<link\s+rel="stylesheet"[^>]*\/assets\/[^>]*>/g),
   ].map((m) => m[0]);
   const modulePreloads = [
     ...mainHtml.matchAll(/<link\s+rel="modulepreload"[^>]*>/g),
@@ -30,27 +31,60 @@ function patchLocaleGameHtmlAssets() {
     console.error('根 index.html 未找到 type=module 脚本，无法修补语言首页');
     process.exit(1);
   }
-  const headInject = [...cssLinks, ...modulePreloads].join('\n    ');
-  const bodyInject = moduleScripts.join('\n    ');
 
+  // 查找各语种按需拆分的 locale JSON chunk（如 locale-zh-xxxx.js），为对应语言入口注入并行 modulepreload
+  const assetsDir = path.join(distDir, 'assets');
+  const assetFiles = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
+  function findLocalePreloadTag(code) {
+    const pattern = new RegExp(`^locale-${code}-[A-Za-z0-9_-]+\\.js$`);
+    const found = assetFiles.find((name) => pattern.test(name));
+    return found
+      ? `<link rel="modulepreload" crossorigin href="/assets/${found}">`
+      : '';
+  }
+
+  // 为根 dist/index.html 补齐默认中文语言包的 modulepreload
+  const zhPreload = findLocalePreloadTag('zh');
+  if (zhPreload && !mainHtml.includes(zhPreload)) {
+    writeFileSync(
+      mainHtmlPath,
+      mainHtml.replace('</head>', `    ${zhPreload}\n  </head>`),
+    );
+  }
+
+  const bodyInject = moduleScripts.join('\n    ');
   const locales = ['en', 'es', 'ru', 'vi', 'de', 'pt', 'fr'];
   const targets = [
-    ...locales.map((lang) => path.join(distDir, lang, 'index.html')),
-    path.join(distDir, 'unblocked', 'index.html'),
-    ...locales.map((lang) =>
-      path.join(distDir, lang, 'unblocked', 'index.html'),
-    ),
-    path.join(distDir, '3d', 'index.html'),
-    ...locales.map((lang) => path.join(distDir, lang, '3d', 'index.html')),
+    ...locales.map((lang) => ({
+      lang,
+      file: path.join(distDir, lang, 'index.html'),
+    })),
+    { lang: 'zh', file: path.join(distDir, 'unblocked', 'index.html') },
+    ...locales.map((lang) => ({
+      lang,
+      file: path.join(distDir, lang, 'unblocked', 'index.html'),
+    })),
+    { lang: 'zh', file: path.join(distDir, '3d', 'index.html') },
+    ...locales.map((lang) => ({
+      lang,
+      file: path.join(distDir, lang, '3d', 'index.html'),
+    })),
   ];
 
-  for (const file of targets) {
+  for (const { lang, file } of targets) {
     if (!existsSync(file)) continue;
     let html = readFileSync(file, 'utf8');
     html = html.replace(
       /\s*<script\s+type="module"\s+src="\/src\/main\.js"><\/script>/g,
       '',
     );
+    const localePreload = findLocalePreloadTag(lang);
+    const headTags = [
+      ...cssLinks,
+      ...modulePreloads,
+      ...(localePreload ? [localePreload] : []),
+    ];
+    const headInject = headTags.join('\n    ');
     if (headInject && !html.includes('/assets/')) {
       html = html.replace('</head>', `    ${headInject}\n  </head>`);
     }

@@ -34,7 +34,7 @@
     <meta property="og:locale:alternate" content="zh_CN" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Campo Minado online sem download: jogue no navegador" />
-    <meta name="twitter:description" content="Jogue Campo Minado direto no navegador: sem baixar nada, com mapa de calor de probabilidades e 3 dificuldades." />
+    <meta name="twitter:description" content="Jogue Campo Minado direto no navegador sem download, sem instalação e com Modo de Aprendizado." />
     <meta name="twitter:image" content="https://minesweeper.meathill.com/og-image-pt.png" />
     <meta name="twitter:image:alt" content="Campo Minado Online - Meathill Minesweeper" />
     <script type="application/ld+json">
@@ -72,12 +72,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -92,11 +101,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -107,20 +124,94 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Campo Minado online — jogue instantaneamente</h1>
-        <p class="ssr-intro">Campo Minado clássico no navegador: sem downloads, sem cadastros e sem propagandas. 3 dificuldades (Fácil, Médio, Difícil), abertura por toque duplo e Modo de Aprendizado ao vivo.</p>
-        <nav class="ssr-guides" aria-label="Guias e ferramentas de Campo Minado">
-          <a href="/pt/">Início do jogo</a>
-          <a href="/pt/guide/how-to-play/">Como Jogar Campo Minado: Regras e Dicas</a>
-          <a href="/pt/guide/google-minesweeper/">Campo Minado do Google sem mouse</a>
-          <a href="/pt/tools/probability-calculator/">Calculadora de Probabilidade</a>
-                  <a href="/pt/3d/">Campo minado 3D: cubo e bola</a>
-</nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Guias e ferramentas</span>
+            <span class="ssr-pill">Português</span>
+            <span class="ssr-pill">Produtos</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Comentários</span></span>
+            <span class="ssr-pill">Fácil</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-toolbar-2d" aria-hidden="true"></div>
+      <div class="ssr-stage-2d" aria-hidden="true"></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="pt" data-seo-kind="unblocked">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Campo Minado direto no navegador</h2>
+        <p class="ssr-intro">Jogue Campo Minado diretamente no navegador sem instalar nada: o tabuleiro completo está logo acima, pronto para o primeiro clique sem cadastro nem burocracia.</p>
+        <h3 class="text-xl font-bold mt-8 mb-3">Destaques do jogo</h3>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Zero instalação</strong>: Abre rápido em qualquer navegador moderno no PC, Mac, Chromebook ou celular, sem downloads.</li>
+          <li><strong>Sem pop-ups intrusivos</strong>: Foco total na partida; uma vez carregado, todo o processamento roda localmente com resposta instantânea.</li>
+          <li><strong>Amigável para trackpad e toque</strong>: Toque longo para bandeira e duplo clique para abertura em cadeia sem botão direito.</li>
+          <li><strong>Modo Aprendizado integrado</strong>: Ative o mapa de calor de probabilidades em tempo real e avalie sua eficiência de decisão com gráficos pós-jogo.</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Onde é possível jogar?</h2>
+        <p class="text-sm leading-7 opacity-80 mb-6">Esta é uma página HTTPS padrão acessível em redes residenciais e corporativas convencionais. Em redes escolares ou empresariais com restrições, respeite as normas locais; uma vez aberta, a partida segue rodando na memória do seu navegador.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Guias e ferramentas</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/pt/guide/how-to-play/">Como jogar Campo Minado: regras, dicas e guia</a></li>
+          <li><a class="link link-hover" href="/pt/guide/google-minesweeper/">Campo Minado do Google: como abrir, bandeiras e jogar sem mouse</a></li>
+          <li><a class="link link-hover" href="/pt/tools/probability-calculator/">Calculadora de Probabilidade do Campo Minado</a></li>
+          <li><a class="link link-hover" href="/pt/3d/">Campo minado 3D: cubo e bola</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Palavras-chave: Meathill Minesweeper · Campo Minado · aprender jogando · probabilidade de mina · dicas campo minado · sem botão direito · trackpad · Modo Aprendizado · eficiência de decisão</div>
+      </section>
+      <section id="unblocked-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Perguntas frequentes (FAQ)</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Preciso baixar algum programa para jogar?</h3>
+            <p class="opacity-80 mt-1">Não. O jogo completo roda direto nesta página do navegador — sem download, sem cadastro e sem plugins.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">E se a internet cair no meio da partida?</h3>
+            <p class="opacity-80 mt-1">Assim que a página carrega, toda a lógica roda localmente no seu aparelho. Uma oscilação de rede não interrompe sua partida atual.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Como colocar bandeira no celular ou notebook?</h3>
+            <p class="opacity-80 mt-1">Segure o dedo sobre a casa no celular ou use dois dedos no trackpad. Quando as bandeiras igualam um número, dê duplo clique nele para abrir as vizinhas seguras.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Como jogar em tela cheia ou trocar a dificuldade?</h3>
+            <p class="opacity-80 mt-1">Pressione F11 no navegador do computador para tela cheia. Você pode alternar entre Iniciante, Intermediário e Especialista a qualquer momento no menu superior.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Aprenda jogando.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

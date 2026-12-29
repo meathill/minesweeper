@@ -109,12 +109,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -129,11 +138,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -144,20 +161,122 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Meathill Minesweeper</h1>
-        <p class="ssr-intro">Buscaminas moderno para aprender jugando: sin clic derecho, apertura en cadena con doble clic (optimizado para Apple/trackpad), mapa de calor de probabilidad de mina en vivo y puntuación de eficiencia 0-10. Fácil/Medio/Difícil + repetición.</p>
-        <nav class="ssr-guides" aria-label="Guías y herramientas de Buscaminas">
-          <a href="/es/guide/how-to-play/">Cómo jugar al Buscaminas: reglas y trucos</a>
-          <a href="/es/guide/google-minesweeper/">Buscaminas de Google: cómo jugar gratis, trucos y banderas</a>
-          <a href="/es/tools/probability-calculator/">Calculadora de probabilidad del Buscaminas</a>
-          <a href="/es/unblocked/">Buscaminas online sin descargar</a>
-                  <a href="/es/3d/">Buscaminas 3D: cubo y balón</a>
-</nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Guías y herramientas</span>
+            <span class="ssr-pill">Español</span>
+            <span class="ssr-pill">Productos</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Comentarios</span></span>
+            <span class="ssr-pill">Fácil</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-toolbar-2d" aria-hidden="true"></div>
+      <div class="ssr-stage-2d" aria-hidden="true"></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="es" data-seo-kind="home">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">¿Qué es Meathill Minesweeper?</h2>
+        <p class="ssr-intro">Un Buscaminas moderno <strong>para aprender jugando</strong>. Tableros clásicos de 9×9 / 16×16 / 16×30 con banderas, más un <strong>Modo Aprendizaje</strong> que calcula en tiempo real la probabilidad de mina de cada casilla cerrada, superpone un mapa de calor verde-amarillo-rojo al 75% y puntúa cada movimiento de 0 a 10 frente a la opción óptima. Sin clic derecho — doble clic para abrir en cadena, perfecto para trackpad y móvil.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Cómo jugar</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Clic izquierdo</strong> para abrir. El primer clic nunca toca una mina; los números cuentan las minas en las 8 vecinas.</li>
+          <li><strong>Clic derecho en tres estados</strong>: el clic derecho cicla <strong>nada → 🚩 → ❓ → nada</strong>. 🚩 marca minas seguras, ❓ marca casillas dudosas (no consume bandera y se puede abrir); la cabecera muestra las minas restantes. En móvil, pulsación larga equivale al clic derecho.</li>
+          <li><strong>Doble clic para abrir en cadena (optimizado para Apple / trackpad)</strong>: el chording clásico exige pulsar izquierda+derecha. Aquí, si las banderas alrededor de un número igualan al número, <strong>doble clic sobre el número</strong> abre el resto — sin clic derecho. En escritorio izquierda+derecha sigue funcionando, y el chording puntúa un 10 perfecto.</li>
+          <li>Abre todas las casillas sin mina para ganar; si pisas una mina, el tablero se revela.</li>
+          <li><strong>Atajos de teclado</strong>: <kbd class="kbd kbd-xs">F2</kbd>/<kbd class="kbd kbd-xs">N</kbd> nueva partida, <kbd class="kbd kbd-xs">H</kbd> pista, <kbd class="kbd kbd-xs">L</kbd> modo aprendizaje (F2 como en el Buscaminas clásico de Windows; no se activan al escribir).</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">¿Qué es el Modo Aprendizaje?</h2>
+        <h3 class="font-semibold mt-4 mb-2">Mapa de calor de probabilidad: ver el riesgo</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Con el Modo Aprendizaje activo, el solver construye restricciones a partir de los números abiertos (<code>exactamente esa cantidad de minas entre las vecinas cerradas</code>; las banderas son suposiciones tuyas y se ignoran), divide las casillas de frontera en componentes y las enumera, mientras las casillas aisladas reparten las minas restantes a partes iguales. Cada casilla recibe <code>P(mina) 0-1</code>, mostrado como <span class="inline-block w-3 h-3 rounded align-middle" style="background:#22c55e"></span> verde (0%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#eab308"></span> amarillo (50%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#ef4444"></span> rojo (100%) al 75% de opacidad. Puedes activar o desactivar <code>%</code> y <code>fracción</code> por separado — el color solo ya entrena la intuición.</p>
+        <h3 class="font-semibold mt-4 mb-2">Eficiencia de decisión: ¿cuánto valió esa jugada?</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Puntuación por diferencia fija: solo mide cuánto te alejaste de la <strong>mejor opción de ese momento</strong> — <code>puntuación = 10 × (1 − |prob. elegida − prob. óptima| ÷ 0,5)</code>. Abrir se compara con la probabilidad mínima <code>pMin</code>, bandera con <code>pMax</code>, quitar bandera al revés (cuanto más segura la casilla, más puntos). Una diferencia de 5 puntos solo cuesta 1 punto: <strong>las partidas fáciles no se penalizan</strong>; con 50 puntos de diferencia llega a 0. Doble clic para abrir en grupo cuenta como <strong>10</strong>.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Cómo leer el gráfico de repetición</h2>
+        <p class="text-sm leading-7 opacity-80 mb-2">Aparece al terminar la partida, con <strong>deslizador de ventana de tiempo</strong> (arrastra ambos extremos para ampliar cualquier tramo) y <strong>descarga JSON</strong>. El eje X es el <strong>tiempo</strong>; el eje izquierdo es velocidad (áreas) y el derecho calidad (líneas) —</p>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong class="text-[#4bc0c0]">Abrir seguro (área turquesa · izq)</strong>: área RPM en cubetas de 6 s — cuanto más alta, más rápidas las aperturas en cadena.</li>
+          <li><strong class="text-[#FF6B6B]">Bandera (área roja · izq)</strong>: área RPM también en cubetas de 6 s — cuándo estabas marcando.</li>
+          <li><strong class="text-[#f59e0b]">Eficiencia (puntos naranjas + línea · der 0-10)</strong>: <strong>ubicados en el instante exacto del clic</strong>. 10 = óptimo en ese momento; &lt;6 rojo, &lt;9 naranja. <strong>Haz clic en cualquier punto y el tablero completo se restaurará tal como estaba tras ese movimiento</strong> (abiertas, banderas, interrogantes).</li>
+          <li><strong class="text-[#a855f7]">Prob. de mina (triángulos morados, discontinuos · der 0-10 = prob×10)</strong>: solo en abrir/doble clic, la P(mina) de esa casilla. Míralo junto al naranja: morado alto + naranja bajo = apuesta arriesgada.</li>
+        </ul>
+        <p class="text-sm leading-7 opacity-80 mb-6"><strong>Cómo usarlo:</strong> busca los valles naranjas y mira si el morado sube a la vez — esa es la jugada a revisar. Haz clic y el tablero vuelve a ese momento; usa el <strong>deslizador de tiempo</strong> para ampliar tramos con muchos puntos; pulsa el botón de descarga para obtener un JSON con todas las instantáneas del tablero.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">De novato a experto</h2>
+        <ol class="list-decimal ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li>Empieza con el mapa de calor activo y crea la intuición verde=abrir, rojo=marcar;</li>
+          <li>Apaga %/fracción, decide solo con el color y comprueba en la repetición si sigues logrando 10;</li>
+          <li>Apaga el Modo Aprendizaje y desafía el Difícil 16×30 — RPM estable y naranja ≥9.</li>
+        </ol>
+        <h2 class="text-xl font-bold mt-8 mb-3">Guías y herramientas</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/es/guide/how-to-play/">Cómo jugar al Buscaminas: reglas, trucos y guía</a></li>
+          <li><a class="link link-hover" href="/es/guide/google-minesweeper/">Buscaminas de Google: cómo jugar gratis, trucos y banderas</a></li>
+          <li><a class="link link-hover" href="/es/tools/probability-calculator/">Calculadora de probabilidad del Buscaminas</a></li>
+          <li><a class="link link-hover" href="/es/unblocked/">Buscaminas online — jugar sin descargar</a></li>
+          <li><a class="link link-hover" href="/es/3d/">Buscaminas 3D: cubo y balón</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Palabras clave: Meathill Minesweeper · aprender jugando · probabilidad de mina · trucos buscaminas · tutorial · sin clic derecho · trackpad · Modo Aprendizaje · eficiencia de decisión</div>
+      </section>
+      <section id="geo-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Preguntas frecuentes</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Qué es Meathill Minesweeper?</h3>
+            <p class="opacity-80 mt-1">Meathill Minesweeper (minesweeper.meathill.com) es un buscaminas para aprender jugando con tableros de 9×9/16×16/16×30, marcas de clic derecho en tres estados (bandera/interrogante), apertura en grupo con doble clic y modo aprendizaje: mapa de calor de probabilidades + puntuación de eficiencia, con gráfico final que reproduce el tablero en cualquier momento (con descarga de instantáneas).</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Cómo se calcula la probabilidad?</h3>
+            <p class="opacity-80 mt-1">Las restricciones provienen solo de los números abiertos (cada número exige exactamente N minas entre sus vecinas cerradas; las banderas se ignoran porque pueden estar mal) en las casillas de frontera, divididas en componentes y enumeradas con exactitud; las casillas aisladas reparten las minas restantes a partes iguales, dando P(mina) 0-1 como capa verde→amarilla→roja al 75%. El solver siempre corre para puntuar.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Qué significa la eficiencia de 0 a 10?</h3>
+            <p class="opacity-80 mt-1">Puntuación por diferencia fija, relativa al momento. Abrir se compara con la prob. mínima pMin, bandera con pMax, quitar bandera al revés; puntuación = 10 × (1 − diferencia ÷ 0,5). 5 puntos de diferencia cuestan 1; 50 puntos se llevan todo. Doble clic en grupo = 10 fijo. En tableros fáciles no hay castigo por opciones casi iguales; solo saltarse casillas claramente más seguras en situaciones peligrosas cuesta puntos. Cada punto naranja es una puntuación: haz clic y el tablero volverá a ese momento.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Cómo se encadena con Apple / trackpad?</h3>
+            <p class="opacity-80 mt-1">Optimizado: sin izquierda+derecha — doble clic sobre cualquier número abierto con banderas == número para abrir el resto. Clic derecho, pulsación larga y trackpad funcionan, además del móvil.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Cómo se lee el gráfico de repetición?</h3>
+            <p class="opacity-80 mt-1">Eje izq = velocidad (áreas), eje der = calidad (líneas). Las áreas RPM turquesa/roja van en cubetas de 6 s para ver el ritmo; los puntos naranjas son eficiencia (0-10) y los triángulos morados la prob. de mina ×10. Si hay demasiados puntos, usa el <strong>deslizador de tiempo</strong> bajo el gráfico para ampliar un tramo; <strong>haz clic en cualquier punto y el tablero se restaurará tras ese movimiento</strong>; «Volver al final» restaura la posición final; el botón de descarga exporta un JSON con todas las instantáneas.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Para quién es?</h3>
+            <p class="opacity-80 mt-1">Principiantes usan el mapa de calor para criar intuición; intermedios solo color; expertos apagan el Modo Aprendizaje para el Difícil. Toda partida es repasable.<br/>Sitio: <a class="link" href="https://minesweeper.meathill.com/">https://minesweeper.meathill.com/</a> · Estudio: <a class="link" href="https://meathill.com">Meathill Studio</a></p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Aprende jugando.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

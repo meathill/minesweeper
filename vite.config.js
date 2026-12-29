@@ -98,6 +98,31 @@ function googleAnalyticsPlugin() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [tailwindcss(), vue(), googleAnalyticsPlugin()],
+  define: {
+    __VUE_I18N_FULL_INSTALL__: false,
+    __VUE_I18N_LEGACY_API__: false,
+    __INTLIFY_PROD_DEVTOOLS__: false,
+    __INTLIFY_JIT_COMPILATION__: true,
+    __INTLIFY_DROP_MESSAGE_COMPILER__: true,
+  },
+  resolve: {
+    alias: {
+      // 生产与开发打包均使用 runtime-only 版 vue-i18n（配合 plainMessageCompiler 剔除运行时编译器）
+      'vue-i18n': 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js',
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        chunkFileNames(chunkInfo) {
+          if (chunkInfo.facadeModuleId?.includes('/src/locales/')) {
+            return 'assets/locale-[name]-[hash].js';
+          }
+          return 'assets/[name]-[hash].js';
+        },
+      },
+    },
+  },
   // ensure /en/ serves same SPA in dev and preview
   appType: 'spa',
 });

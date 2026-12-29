@@ -109,12 +109,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -129,11 +138,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -144,20 +161,122 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Meathill Minesweeper</h1>
-        <p class="ssr-intro">Démineur moderne pour apprendre en jouant : sans clic droit, ouverture en chaîne au double-clic (optimisé Apple/trackpad), carte thermique de probabilité en direct et score d'efficacité 0-10. Facile/Moyen/Difficile + replay.</p>
-        <nav class="ssr-guides" aria-label="Guides et outils Démineur">
-          <a href="/fr/guide/how-to-play/">Comment jouer au Démineur : règles et astuces</a>
-          <a href="/fr/guide/google-minesweeper/">Démineur Google : comment l'ouvrir, drapeaux et jouer sans souris</a>
-          <a href="/fr/tools/probability-calculator/">Calculateur de probabilité Démineur</a>
-          <a href="/fr/unblocked/">Démineur en ligne gratuit</a>
-                  <a href="/fr/3d/">Démineur 3D : cube et ballon</a>
-</nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Guides et outils</span>
+            <span class="ssr-pill">Français</span>
+            <span class="ssr-pill">Produits</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Commentaires</span></span>
+            <span class="ssr-pill">Facile</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-toolbar-2d" aria-hidden="true"></div>
+      <div class="ssr-stage-2d" aria-hidden="true"></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="fr" data-seo-kind="home">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Qu'est-ce que Meathill Minesweeper ?</h2>
+        <p class="ssr-intro">Un <strong>Démineur moderne pour apprendre en jouant</strong>. Plateaux classiques 9×9 / 16×16 / 16×30 avec drapeaux, enrichis d'un <strong>Mode Apprentissage</strong> qui calcule en temps réel la probabilité de mine de chaque case fermée, superpose une carte thermique vert-jaune-rouge à 75 % et note chaque coup de 0 à 10 par rapport au choix optimal. Sans clic droit obligatoire — double-clic pour ouvrir en chaîne, idéal sur trackpad et mobile.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Comment jouer au Démineur</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Clic gauche</strong> pour révéler une case. Le premier clic ne tombe jamais sur une mine ; chaque chiffre indique le nombre de mines dans les 8 cases voisines.</li>
+          <li><strong>Clic droit à trois états</strong> : alterne <strong>rien → 🚩 → ❓ → rien</strong>. 🚩 marque une mine certaine, ❓ note un doute (ne consomme pas de drapeau et reste ouvrable) ; l'en-tête affiche les mines restantes. Sur mobile, l'appui long remplace le clic droit.</li>
+          <li><strong>Double-clic en chaîne (optimisé Apple / trackpad)</strong> : le chording classique demande gauche+droit simultanés. Ici, dès que les drapeaux autour d'un chiffre égalent ce chiffre, un <strong>double-clic sur le chiffre</strong> ouvre le reste — sans clic droit. L'accord gauche+droit fonctionne toujours sur PC et vaut la note parfaite de 10.</li>
+          <li>Ouvrez toutes les cases sans mine pour gagner ; toucher une mine révèle le plateau.</li>
+          <li><strong>Raccourcis clavier</strong> : <kbd class="kbd kbd-xs">F2</kbd>/<kbd class="kbd kbd-xs">N</kbd> nouvelle partie, <kbd class="kbd kbd-xs">H</kbd> indice, <kbd class="kbd kbd-xs">L</kbd> Mode Apprentissage (F2 comme sur le Démineur Windows classique ; désactivés pendant la saisie).</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Qu'est-ce que le Mode Apprentissage ?</h2>
+        <h3 class="font-semibold mt-4 mb-2">Carte thermique des probabilités : visualiser le risque</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Lorsque le Mode Apprentissage est activé, le solveur construit les contraintes uniquement à partir des chiffres ouverts (<code>exactement ce nombre de mines parmi les voisines fermées</code> ; vos drapeaux sont ignorés car ils peuvent être faux), découpe la frontière en composantes et les énumère exactement, tandis que les cases isolées se partagent les mines restantes. Chaque case reçoit <code>P(mine) 0-1</code> en <span class="inline-block w-3 h-3 rounded align-middle" style="background:#22c55e"></span> vert (0 %) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#eab308"></span> jaune (50 %) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#ef4444"></span> rouge (100 %) à 75 % d'opacité. Affichez <code>%</code> et <code>fraction</code> séparément — la couleur seule forge l'intuition.</p>
+        <h3 class="font-semibold mt-4 mb-2">Efficacité de décision : ce coup était-il optimal ?</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Notation par écart fixe : mesure uniquement l'écart avec la <strong>meilleure option à cet instant</strong> — <code>score = 10 × (1 − |prob. choisie − prob. optimale| ÷ 0,5)</code>. Ouvrir est comparé à la plus faible probabilité <code>pMin</code>, poser un drapeau à <code>pMax</code>. Un écart de 5 points ne coûte qu'un point : <strong>les grilles faciles ne vous pénalisent jamais</strong> ; 50 points d'écart ramènent la note à 0. Le double-clic en chaîne vaut toujours <strong>10</strong>.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Comment lire le graphique de replay</h2>
+        <p class="text-sm leading-7 opacity-80 mb-2">Il s'affiche en fin de partie avec un <strong>curseur temporel</strong> (zoomez sur n'importe quel passage) et un <strong>export JSON</strong>. Axe X = <strong>temps</strong>, axe Y gauche = vitesse (aires), axe Y droit = qualité (courbes) —</p>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong class="text-[#4bc0c0]">Ouverture sûre (aire turquoise · gauche)</strong> : RPM par tranches de 6 s — plus l'aire est haute, plus les ouvertures s'enchaînent vite.</li>
+          <li><strong class="text-[#FF6B6B]">Drapeau (aire rouge · gauche)</strong> : RPM par tranches de 6 s — vos phases de marquage.</li>
+          <li><strong class="text-[#f59e0b]">Efficacité (points orange + courbe · droite 0-10)</strong> : <strong>placée à la milliseconde près du clic</strong>. 10 = choix optimal ; &lt;6 rouge, &lt;9 orange. <strong>Cliquez sur un point pour restaurer tout le plateau juste après ce coup</strong>.</li>
+          <li><strong class="text-[#a855f7]">Prob. de mine (triangles violets, pointillés · droite 0-10 = prob×10)</strong> : probabilité P(mine) lors d'une ouverture. Violet haut + orange bas = pari risqué.</li>
+        </ul>
+        <p class="text-sm leading-7 opacity-80 mb-6"><strong>Astuce :</strong> repérez les creux orange accompagnés d'un pic violet — c'est le coup clé à analyser. Cliquez dessus pour revoir le plateau, zoomez avec le <strong>curseur temporel</strong> ou téléchargez le JSON complet.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">De débutant à expert</h2>
+        <ol class="list-decimal ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li>Débutez avec la carte thermique pour ancrer le réflexe vert = ouvrir, rouge = drapeau ;</li>
+          <li>Masquez % et fraction pour décider uniquement à la couleur en visant 10 ;</li>
+          <li>Coupez le Mode Apprentissage et attaquez le mode Difficile 16×30 avec un score orange ≥ 9.</li>
+        </ol>
+        <h2 class="text-xl font-bold mt-8 mb-3">Guides et outils</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/fr/guide/how-to-play/">Comment jouer au Démineur : règles, astuces et guide</a></li>
+          <li><a class="link link-hover" href="/fr/guide/google-minesweeper/">Démineur Google : comment l'ouvrir, drapeaux et jouer sans souris</a></li>
+          <li><a class="link link-hover" href="/fr/tools/probability-calculator/">Calculateur de probabilité Démineur (cotes exactes)</a></li>
+          <li><a class="link link-hover" href="/fr/unblocked/">Démineur en ligne gratuit — jouer sans téléchargement</a></li>
+          <li><a class="link link-hover" href="/fr/3d/">Démineur 3D : cube et ballon</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Mots-clés : Meathill Minesweeper · Démineur · apprendre en jouant · probabilité de mine · astuces démineur · sans clic droit · trackpad · Mode Apprentissage · efficacité de décision</div>
+      </section>
+      <section id="geo-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Questions fréquentes</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Qu'est-ce que Meathill Minesweeper ?</h3>
+            <p class="opacity-80 mt-1">Meathill Minesweeper (minesweeper.meathill.com) est un Démineur pensé pour progresser en jouant : grilles 9×9/16×16/16×30, marquage à trois états, double-clic d'ouverture en chaîne et Mode Apprentissage avec carte thermique des probabilités en direct, score d'efficacité et replay complet.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Comment la probabilité est-elle calculée ?</h3>
+            <p class="opacity-80 mt-1">Les contraintes proviennent uniquement des chiffres ouverts (vos drapeaux sont ignorés car potentiellement erronés). Les cases frontalières sont découpées en composantes et énumérées exactement ; les cases isolées se partagent les mines restantes, donnant P(mine) de 0 à 1 en superposition vert→jaune→rouge à 75 %.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Que signifie l'efficacité de 0 à 10 ?</h3>
+            <p class="opacity-80 mt-1">Une notation à écart fixe par rapport au meilleur coup disponible à cet instant : score = 10 × (1 − écart ÷ 0,5). 5 points d'écart coûtent 1 point ; 50 points coûtent 10. Le double-clic en chaîne vaut toujours 10.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Comment ouvrir en chaîne sur Mac / trackpad ?</h3>
+            <p class="opacity-80 mt-1">Pas besoin de clic gauche+droit : faites un double-clic sur un chiffre ouvert dont le nombre de drapeaux correspond pour révéler toutes les cases voisines restantes.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Comment lire le graphique de replay ?</h3>
+            <p class="opacity-80 mt-1">Axe gauche = vitesse (aires RPM sur 6 s), axe droit = qualité (courbes 0-10). Les points orange indiquent l'efficacité, les triangles violets la probabilité ×10. <strong>Cliquez sur un point pour revoir le plateau à cet instant précis</strong>.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">À qui s'adresse ce jeu ?</h3>
+            <p class="opacity-80 mt-1">Aux débutants qui veulent comprendre la logique, aux joueurs intermédiaires qui affinent leur intuition et aux experts visant la régularité en 16×30.<br/>Site : <a class="link" href="https://minesweeper.meathill.com/fr/">https://minesweeper.meathill.com/fr/</a> · Studio : <a class="link" href="https://meathill.com">Meathill Studio</a></p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Apprendre en jouant.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

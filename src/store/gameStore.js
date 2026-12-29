@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia';
 import { computed, nextTick, ref } from 'vue';
-import JsConfetti from 'js-confetti';
 import { Levels } from '../data/index.js';
 import { scoreForAction } from '../solver/probability.js';
 import { encodeGridState, applySnapshot } from '../board-replay.js';
-import { buildReplayJson, downloadReplayJson } from '../replay-export.js';
 import { trackEvent } from '../analytics.js';
 import { useOperationRecordsStore } from './operationRecords.js';
 import { useProbabilityStore } from './probabilityStore.js';
@@ -16,10 +14,15 @@ import { useProbabilityStore } from './probabilityStore.js';
 export const REVEAL_STEP_MS = 25; // 批量展开时每层涟漪的延迟
 
 let interval = null;
-let jsConfetti = null;
-function getConfetti() {
-  if (!jsConfetti) jsConfetti = new JsConfetti();
-  return jsConfetti;
+let confettiPromise = null;
+function fireWinConfetti() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  confettiPromise ??= import('js-confetti')
+    .then(({ default: JsConfetti }) => new JsConfetti())
+    .catch(() => null);
+  void confettiPromise.then((instance) => {
+    instance?.addConfetti({ confettiNumber: 500 });
+  });
 }
 
 export const useGameStore = defineStore('game', () => {
@@ -98,7 +101,10 @@ export const useGameStore = defineStore('game', () => {
   }
   // 导出本局完整数据（雷区 + 事件流 + 快照），便于复盘与 debug
   // version 由调用方（App.vue，Vite 可直引 package.json）传入，避免 store 直引 JSON 导致 node --test 失败
-  function handleDownloadReplay(version) {
+  async function handleDownloadReplay(version) {
+    const { buildReplayJson, downloadReplayJson } = await import(
+      '../replay-export.js'
+    );
     const final = operationStore.findFinalSnapshot();
     const data = buildReplayJson({
       version,
@@ -243,13 +249,7 @@ export const useGameStore = defineStore('game', () => {
       return (ev.reduce((a, b) => a + b.score10, 0) / ev.length).toFixed(1);
     })();
     if (success) {
-      try {
-        getConfetti().addConfetti({
-          confettiNumber: 500,
-        });
-      } catch {
-        // node --test 等无 DOM 环境跳过撒花，不影响结算
-      }
+      fireWinConfetti();
       // 胜利：所有未开格（即全部雷位）统一标为旗，grid 数据与组件 UI 同步
       for (const cell of grid.value) {
         if (!cell.isOpen) {

@@ -60,43 +60,68 @@ const PAGE_I18N_NS = {
   '3d': 'threeD',
 };
 
-export function updateSeoMeta(loc, t) {
-  const kind = pageKindFromPath(
-    typeof window !== 'undefined' ? window.location.pathname : '/',
-  );
+export function resolveSeoMeta(loc, kind, t, te) {
   const isLanding = kind !== 'home';
   const homePath = LOCALES.find((item) => item.code === loc)?.path ?? '/';
   const pagePath = isLanding ? landingPathFor(kind, loc) : homePath;
   const pageUrl = `https://minesweeper.meathill.com${pagePath}`;
-  const ns = PAGE_I18N_NS[kind];
+  const ns = PAGE_I18N_NS[kind] ?? 'meta';
   const title = t(`${ns}.title`);
-  const desc = t(`${ns}.description`);
+  const description = t(`${ns}.description`);
   const ogTitle = t(`${ns}.ogTitle`);
-  const ogDesc = t(`${ns}.ogDescription`);
+  const ogDescription = t(`${ns}.ogDescription`);
+  const hasTwitterDescription =
+    typeof te === 'function'
+      ? te(`${ns}.twitterDescription`, loc)
+      : kind === 'home';
+  const twitterDescription = hasTwitterDescription
+    ? t(`${ns}.twitterDescription`)
+    : ogDescription;
 
-  document.title = title;
+  return {
+    isLanding,
+    pagePath,
+    pageUrl,
+    title,
+    description,
+    ogTitle,
+    ogDescription,
+    twitterTitle: ogTitle,
+    twitterDescription,
+    htmlLang: HTML_LANG[loc] ?? 'zh-CN',
+  };
+}
+
+export function updateSeoMeta(loc, t, te) {
+  const kind = pageKindFromPath(
+    typeof window !== 'undefined' ? window.location.pathname : '/',
+  );
+  const meta = resolveSeoMeta(loc, kind, t, te);
+
+  document.title = meta.title;
   document
     .querySelector('meta[name="description"]')
-    ?.setAttribute('content', desc);
+    ?.setAttribute('content', meta.description);
   document
     .querySelector('link[rel="canonical"]')
-    ?.setAttribute('href', pageUrl);
+    ?.setAttribute('href', meta.pageUrl);
   document
     .querySelector('meta[property="og:url"]')
-    ?.setAttribute('content', pageUrl);
+    ?.setAttribute('content', meta.pageUrl);
   document
     .querySelector('meta[property="og:title"]')
-    ?.setAttribute('content', ogTitle);
+    ?.setAttribute('content', meta.ogTitle);
   document
     .querySelector('meta[property="og:description"]')
-    ?.setAttribute('content', ogDesc);
+    ?.setAttribute('content', meta.ogDescription);
   document
     .querySelector('meta[name="twitter:title"]')
-    ?.setAttribute('content', ogTitle);
+    ?.setAttribute('content', meta.twitterTitle);
   document
     .querySelector('meta[name="twitter:description"]')
-    ?.setAttribute('content', ogDesc);
-  document.documentElement.lang = HTML_LANG[loc] ?? 'zh-CN';
+    ?.setAttribute('content', meta.twitterDescription);
+  document.documentElement.lang = meta.htmlLang;
+
   // hreflang 全语言互指
   for (const { code, path } of LOCALES) {
     let link = document.querySelector(`link[hreflang="${code}"]`);
@@ -106,7 +131,7 @@ export function updateSeoMeta(loc, t) {
       link.hreflang = code;
       document.head.appendChild(link);
     }
-    const targetPath = isLanding ? landingPathFor(kind, code) : path;
+    const targetPath = meta.isLanding ? landingPathFor(kind, code) : path;
     link.href = `https://minesweeper.meathill.com${targetPath}`;
   }
   let linkX = document.querySelector('link[hreflang="x-default"]');
@@ -116,7 +141,7 @@ export function updateSeoMeta(loc, t) {
     linkX.hreflang = 'x-default';
     document.head.appendChild(linkX);
   }
-  linkX.href = isLanding
+  linkX.href = meta.isLanding
     ? `https://minesweeper.meathill.com/${kind}/`
     : 'https://minesweeper.meathill.com/';
 }

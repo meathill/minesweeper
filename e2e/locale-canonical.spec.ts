@@ -195,3 +195,30 @@ test('/3d/ 立体扫雷页作为独立 SPA 运行，挂载 WebGL 舞台且 canon
   await expect(page).toHaveTitle(/3D Minesweeper/);
   await expect(page.locator('.spatial-stage canvas')).toBeVisible();
 });
+
+test('首页 / 与 /en/ 的 raw HTML <title> 与渲染后 document.title 完全一致，且决策效率公式不被截断', async ({
+  page,
+  request,
+}) => {
+  for (const route of ['/', '/en/']) {
+    const response = await request.get(route);
+    expect(response.ok()).toBe(true);
+    const rawHtml = await response.text();
+    const rawTitleMatch = rawHtml.match(/<title>([\s\S]*?)<\/title>/);
+    expect(rawTitleMatch).toBeTruthy();
+    const rawTitle = rawTitleMatch?.[1]?.replace(/&amp;/g, '&') ?? '';
+    expect(rawTitle).toContain('|');
+
+    await page.goto(route);
+    await expect(page.locator('#stage .grid-item')).toHaveCount(81);
+    const renderedTitle = await page.title();
+    expect(renderedTitle).toBe(rawTitle);
+
+    // 静态预渲染区在 Vue 挂载后仍保持在 DOM 中，不被销毁重绘
+    await expect(page.locator('#ssr-hero')).toBeVisible();
+    await expect(page.locator('#geo-faq')).toBeVisible();
+    // 验证含两个 | 的绝对值公式段落完整展示，不被 vue-i18n 截断
+    const bodyText = await page.locator('#ssr-hero').innerText();
+    expect(bodyText).toMatch(/10 × \(1 − \|/);
+  }
+});

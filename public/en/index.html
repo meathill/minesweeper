@@ -109,12 +109,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -129,11 +138,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -144,20 +161,122 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Meathill Minesweeper</h1>
-        <p class="ssr-intro">Modern learn-while-playing Minesweeper: no right-click, double-click chording (Apple/trackpad optimized), live mine probability heatmap and 0-10 efficiency scoring. Easy/Medium/Hard + replay.</p>
-        <nav class="ssr-guides" aria-label="Minesweeper guides and tools">
-          <a href="/en/guide/how-to-play/">How to Play Minesweeper: Rules &amp; Strategy</a>
-          <a href="/en/guide/google-minesweeper/">Google Minesweeper: How to Place a Flag Without a Mouse</a>
-          <a href="/en/tools/probability-calculator/">Minesweeper Probability Calculator</a>
-          <a href="/en/unblocked/">Minesweeper Unblocked</a>
-                  <a href="/en/3d/">3D Minesweeper: Cube &amp; Football</a>
-</nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Guides &amp; tools</span>
+            <span class="ssr-pill">English</span>
+            <span class="ssr-pill">Apps</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Comments</span></span>
+            <span class="ssr-pill">Easy</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-toolbar-2d" aria-hidden="true"></div>
+      <div class="ssr-stage-2d" aria-hidden="true"></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="en" data-seo-kind="home">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">What is Meathill Minesweeper?</h2>
+        <p class="ssr-intro">A modern, <strong>learn-while-playing</strong> Minesweeper. Classic 9×9 / 16×16 / 16×30 boards and flagging, plus a <strong>Learn Mode</strong> that computes the mine probability for every unopened cell in real time, overlays a 75% green-yellow-red heatmap, and scores each move 0-10 against the optimal choice. No right-click required — double-click to chord, perfect for trackpads and phones.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">How to play</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Left-click</strong> to open. First click never hits a mine; numbers show mines in the 8 neighbors.</li>
+          <li><strong>Right-click to cycle marks</strong>: right-click cycles <strong>none → 🚩 → ❓ → none</strong>. 🚩 marks mines you're sure of, ❓ marks uncertain cells (costs no flag, can still be opened); the header shows mines remaining. Long-press works as right-click on mobile.</li>
+          <li><strong>Double-click to chord (Apple / trackpad optimized)</strong>: classic chording needs left+right together. Here, if flags around a number equal the number, <strong>double-click the number</strong> to open the rest — no right-click needed. Desktop left+right still works, and chording counts as a perfect 10.</li>
+          <li>Open all non-mine cells to win; hit a mine and the board reveals.</li>
+          <li><strong>Shortcuts</strong>: <kbd class="kbd kbd-xs">F2</kbd>/<kbd class="kbd kbd-xs">N</kbd> new game, <kbd class="kbd kbd-xs">H</kbd> hint, <kbd class="kbd kbd-xs">L</kbd> toggle Learn Mode (F2 matches classic Windows Minesweeper; ignored while typing).</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">What is Learn Mode?</h2>
+        <h3 class="font-semibold mt-4 mb-2">Probability heatmap: see the risk</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">With Learn Mode on, a solver builds constraints from opened numbers (<code>exactly that many mines among the hidden neighbors</code>; flags are only your own guesses and are ignored), splits frontier cells into components and enumerates, while isolated cells share the remaining mines evenly. Each cell gets <code>P(mine) 0-1</code>, shown as <span class="inline-block w-3 h-3 rounded align-middle" style="background:#22c55e"></span> green (0%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#eab308"></span> yellow (50%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#ef4444"></span> red (100%) at 75% opacity. Toggle <code>%</code> and <code>fraction</code> independently — color alone trains intuition.</p>
+        <h3 class="font-semibold mt-4 mb-2">Decision efficiency: how good was that move?</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Fixed-gap scoring: it only measures how far your move was from the <strong>best option at that moment</strong> — <code>score = 10 × (1 − |chosen prob − best prob| ÷ 0.5)</code>. Open is compared against the current lowest mine probability <code>pMin</code>, flag against <code>pMax</code>, unflag in reverse (the safer the cell you unflag, the higher the score). A 5-point gap costs only 1 point, so <strong>easy boards never punish you</strong>; a full 50-point gap drops to 0. Chording is always <strong>10</strong>. Scores share the solver, so closing the heatmap still records for the post-game chart.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">How to read the replay chart</h2>
+        <p class="text-sm leading-7 opacity-80 mb-2">It pops up at game over, with a <strong>time-window slider</strong> (drag both ends to zoom into any segment) and a <strong>JSON download</strong>. X is <strong>time</strong>, left Y is speed (areas), right Y is quality (lines) —</p>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong class="text-[#4bc0c0]">Open safe (teal area · left)</strong>: RPM area chart, bucketed every 6s — the taller the area, the faster the flood-fill bursts.</li>
+          <li><strong class="text-[#FF6B6B]">Flag (red area · left)</strong>: RPM area, also 6s buckets — when you were flagging.</li>
+          <li><strong class="text-[#f59e0b]">Efficiency (orange dots+line · right 0-10)</strong>: <strong>plotted at the exact click time</strong>. 10 = optimal at that moment; &lt;6 red, &lt;9 orange. <strong>Click any dot and the whole board restores to right after that move</strong> (opened cells, flags, question marks) for a true replay.</li>
+          <li><strong class="text-[#a855f7]">Mine prob (purple triangles, dashed · right 0-10 = prob×10)</strong>: only for open/chord, the P(mine) of that cell at that moment. Overlay it with orange — high purple + low orange = a risky guess.</li>
+        </ul>
+        <p class="text-sm leading-7 opacity-80 mb-6"><strong>How to use it:</strong> find valleys in orange, check if purple spikes at the same time — that's the move to review. Click the dot and the board replays that moment; use the <strong>time slider</strong> to zoom into a busy segment; hit the download button to grab a JSON with every board snapshot for deep analysis.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">From novice to expert</h2>
+        <ol class="list-decimal ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li>Start with heatmap on, learn green=open, red=flag intuition;</li>
+          <li>Turn off %/fraction, decide by color alone, still aim for 10;</li>
+          <li>Turn Learn Mode off and challenge Hard 16×30 — keep RPM steady and orange ≥9.</li>
+        </ol>
+        <h2 class="text-xl font-bold mt-8 mb-3">Guides &amp; tools</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/en/guide/how-to-play/">How to Play Minesweeper: Rules, Tips &amp; Guide</a></li>
+          <li><a class="link link-hover" href="/en/guide/google-minesweeper/">Google Minesweeper: How to Place a Flag Without a Mouse</a></li>
+          <li><a class="link link-hover" href="/en/tools/probability-calculator/">Minesweeper Probability Calculator (exact odds)</a></li>
+          <li><a class="link link-hover" href="/en/unblocked/">Minesweeper Unblocked — play instantly</a></li>
+          <li><a class="link link-hover" href="/en/3d/">3D Minesweeper: Cube &amp; Football</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Keywords: Meathill Minesweeper · learn while playing · mine probability · minesweeper tips · tutorial · no right-click · trackpad · Learn Mode · decision efficiency</div>
+      </section>
+      <section id="geo-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">FAQ</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">What is Meathill Minesweeper?</h3>
+            <p class="opacity-80 mt-1">Meathill Minesweeper (minesweeper.meathill.com) is a learn-while-playing Minesweeper with 9×9/16×16/16×30 boards, three-state right-click marks (flag/question), double-click chording, and Learn Mode: live probability heatmap + efficiency scoring, plus a post-game chart that replays the board to any moment (with snapshot download).</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">How is the probability computed?</h3>
+            <p class="opacity-80 mt-1">Constraints come only from opened numbers (each says: exactly N mines among my hidden neighbors — flags are ignored, since they may be wrong) on frontier cells, split into components and enumerated exactly, isolated cells share remaining mines evenly, yielding P(mine) 0-1 as green→yellow→red 75% overlay. Solver always runs for scoring.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">What does 0-10 efficiency mean?</h3>
+            <p class="opacity-80 mt-1">Fixed-gap scoring, relative to the moment. Open is compared against the lowest mine probability pMin at that time, flag against pMax, unflag in reverse; score = 10 × (1 − gap ÷ 0.5). A 5-point gap costs 1 point; a 50-point gap costs all 10. Chord is always 10. Easy boards with near-equal options never get punished — only skipping clearly safer cells in dangerous spots costs real points. Each orange dot in the replay is one score — click it and the board replays that moment.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">How to chord on Apple / trackpad?</h3>
+            <p class="opacity-80 mt-1">Optimized: no left+right needed — double-click any opened number where flags == number to open the rest. Right-click, long-press, and trackpad all work, plus mobile.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">How to read the replay chart?</h3>
+            <p class="opacity-80 mt-1">Left Y = speed (areas), right Y = quality (lines). Teal/red RPM areas are 6s-bucketed for pace; orange dots are efficiency (0-10), purple triangles the cell's mine prob ×10 at that moment. When dots get dense, drag the <strong>time slider</strong> below the chart to zoom into a segment; <strong>click any operation dot and the whole board restores to right after that move</strong>; 'Back to final' restores the end position; the download button exports a JSON with every board snapshot.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Who is it for?</h3>
+            <p class="opacity-80 mt-1">Beginners use heatmap for intuition, intermediates use color only, experts turn Learn Mode off for Hard. Every game is reviewable.<br/>Site: <a class="link" href="https://minesweeper.meathill.com/">https://minesweeper.meathill.com/</a> · Studio: <a class="link" href="https://meathill.com">Meathill Studio</a></p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Learn while playing.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

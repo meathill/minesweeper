@@ -72,12 +72,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -92,11 +101,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -107,19 +124,97 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Buscaminas 3D: cubo y balón, juega al instante</h1>
-        <p class="ssr-intro">La lógica clásica del buscaminas sobre tableros 3D: barre un cubo (de 4x4x6 a 9x9x6) o un balón de 32 caras. Las casillas que comparten vértice son vecinas: la deducción cruza las aristas. Tres dificultades y mapa de calor de probabilidades.</p>
-        <nav class="ssr-guides" aria-label="Guías y herramientas del Buscaminas">
-          <a href="/es/">Inicio del juego</a>
-          <a href="/es/guide/how-to-play/">Cómo jugar al Buscaminas</a>
-          <a href="/es/guide/google-minesweeper/">Buscaminas de Google</a>
-          <a href="/es/tools/probability-calculator/">Calculadora de probabilidades</a>
-        </nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Guías y herramientas</span>
+            <span class="ssr-pill">Español</span>
+            <span class="ssr-pill">Productos</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Comentarios</span></span>
+            <span class="ssr-pill">Fácil</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-spatial-wrap" aria-hidden="true">
+        <div class="ssr-spatial-bar"></div>
+        <div class="ssr-spatial-box"></div>
+        <p class="ssr-spatial-tip"></p>
+      </div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="es" data-seo-kind="3d">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Buscaminas 3D: tableros de cubo y balón</h2>
+        <p class="ssr-intro">Las reglas clásicas del buscaminas sobre tableros que ya no son rectángulos planos: las seis caras de un cubo mágico o un balón de 32 caras. Sigues abriendo con clic y marcando con clic derecho, pero la deducción cruza aristas y vértices: cada partida es un puzle espacial.</p>
+        <h3 class="text-xl font-bold mt-8 mb-3">Qué hace diferente al buscaminas 3D</h3>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Tablero cúbico, tres dificultades</strong>: Empieza en 4x4x6 (96 casillas), avanza a 7x7x6 (294) y enfréntate al 9x9x6 (486 casillas, 99 minas): recuentos y densidad como en los tres niveles clásicos.</li>
+          <li><strong>Tablero balón de 32 caras</strong>: 12 pentágonos y 20 hexágonos: pocas casillas pero adyacencia densa, partidas rápidas de uno o dos minutos.</li>
+          <li><strong>Adyacencia por vértice compartido</strong>: Las vecindades se calculan con geometría 3D: dos casillas que compartan cualquier vértice son vecinas, el análogo espacial estricto de la vecindad 8.</li>
+          <li><strong>Girar libremente + mapa de calor</strong>: Arrastra para girar y usa la rueda para el zoom; el modo aprendizaje tiñe cada casilla oculta con su probabilidad de mina.</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Cómo se juega al buscaminas 3D</h2>
+        <p class="text-sm leading-7 opacity-80 mb-6">La condición de victoria coincide con el buscaminas clásico: los números cuentan minas vecinas y ganas al abrir todas las casillas seguras. La diferencia está en qué significa "vecina": se calcula en 3D, así que las casillas de arista alcanzan las caras vecinas y las de esquina tocan tres caras a la vez. Los controles no cambian: clic para abrir, clic derecho o toque largo para bandera, doble clic sobre un número abierto para abrir en cadena.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Lecturas relacionadas</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/es/guide/how-to-play/">Cómo jugar al Buscaminas: reglas, trucos y guía</a></li>
+          <li><a class="link link-hover" href="/es/guide/google-minesweeper/">Buscaminas de Google: cómo jugar gratis, trucos y banderas</a></li>
+          <li><a class="link link-hover" href="/es/tools/probability-calculator/">Calculadora de probabilidad del Buscaminas</a></li>
+          <li><a class="link link-hover" href="/es/unblocked/">Buscaminas online — jugar sin descargar</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Palabras clave: Meathill Minesweeper · aprender jugando · probabilidad de mina · trucos buscaminas · tutorial · sin clic derecho · trackpad · Modo Aprendizaje · eficiencia de decisión</div>
+      </section>
+      <section id="spatial-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Preguntas frecuentes del buscaminas 3D</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Las reglas son las mismas que las del buscaminas normal?</h3>
+            <p class="opacity-80 mt-1">Sí: los números cuentan minas vecinas y ganas al abrir todas las casillas seguras. Solo cambia la adyacencia: también cuentan las casillas al otro lado de aristas y vértices.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Cómo se relacionan las casillas del cubo?</h3>
+            <p class="opacity-80 mt-1">Cada cara es una malla de n×n, con 6n² casillas en total. Dos casillas que compartan cualquier vértice 3D son vecinas: 8 vecinos en cara y arista, 7 en las ocho esquinas.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Cuántas casillas tiene el balón?</h3>
+            <p class="opacity-80 mt-1">El balón clásico es un icosaedro truncado de 32 caras: 12 pentágonos y 20 hexágonos. Cada pentágono tiene 5 vecinos y cada hexágono 6: tableros pequeños y partidas ajustadas.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">¿Cómo se juega en el móvil?</h3>
+            <p class="opacity-80 mt-1">Arrastra con un dedo para girar y pellizca para el zoom; toca para abrir y mantén pulsado (unos 380 ms) para poner bandera. Cambia de variante y dificultad cuando quieras.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Aprende jugando.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

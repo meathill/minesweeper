@@ -72,12 +72,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -92,11 +101,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -107,19 +124,97 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Démineur 3D : Rubik's cube &amp; ballon — jouez aussitôt</h1>
-        <p class="ssr-intro">La logique classique du démineur sur des plateaux 3D : déminez un Rubik's cube (de 4x4x6 à 9x9x6) ou un ballon à 32 faces. Les cases partageant un sommet sont voisines — le raisonnement traverse les arêtes. Trois niveaux et carte de chaleur des probabilités.</p>
-        <nav class="ssr-guides" aria-label="Guides et outils Démineur">
-          <a href="/fr/">Accueil du jeu</a>
-          <a href="/fr/guide/how-to-play/">Comment jouer au Démineur : Règles et Astuces</a>
-          <a href="/fr/guide/google-minesweeper/">Démineur Google sans souris</a>
-          <a href="/fr/tools/probability-calculator/">Calculateur de probabilités</a>
-        </nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Guides et outils</span>
+            <span class="ssr-pill">Français</span>
+            <span class="ssr-pill">Produits</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Commentaires</span></span>
+            <span class="ssr-pill">Facile</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-spatial-wrap" aria-hidden="true">
+        <div class="ssr-spatial-bar"></div>
+        <div class="ssr-spatial-box"></div>
+        <p class="ssr-spatial-tip"></p>
+      </div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="fr" data-seo-kind="3d">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Démineur 3D : plateaux cube et ballon</h2>
+        <p class="ssr-intro">Les règles classiques du démineur sur des plateaux qui ne sont plus des rectangles plats : les six faces d'un Rubik's cube ou un ballon à 32 faces. On révèle au clic gauche et on marque au clic droit, mais le raisonnement traverse arêtes et sommets — chaque partie est un puzzle spatial.</p>
+        <h3 class="text-xl font-bold mt-8 mb-3">Ce qui change avec le démineur 3D</h3>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Plateau cube, trois niveaux</strong> : Commencez au 4x4x6 (96 cases), passez au 7x7x6 (294) puis au 9x9x6 (486 cases, 99 mines) — effectifs et densité comme les trois niveaux classiques.</li>
+          <li><strong>Ballon à 32 faces</strong> : 12 pentagones et 20 hexagones : peu de cases mais une adjacency dense — des parties rapides d'une à deux minutes.</li>
+          <li><strong>Voisinage par sommet partagé</strong> : Les voisinages sont calculés par la géométrie 3D : deux cases partageant un sommet quelconque sont voisines — l'analogue spatial exact de la règle des 8 voisines.</li>
+          <li><strong>Rotation libre + carte de chaleur</strong> : Glissez pour tourner, molette pour zoomer ; le mode apprentissage teinte chaque case cachée de sa probabilité de mine.</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Comment jouer au démineur 3D ?</h2>
+        <p class="text-sm leading-7 opacity-80 mb-6">La condition de victoire est celle du démineur classique : les chiffres comptent les mines voisines et on gagne en révélant toutes les cases sûres. La différence tient au sens de « voisine » — calculé en 3D : les cases d'arête atteignent les faces voisines et les cases de sommet touchent trois faces à la fois. Les commandes restent les mêmes : clic pour révéler, clic droit ou appui long pour drapeau, double-clic sur un chiffre pour révéler en chaîne.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Pour aller plus loin</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/fr/guide/how-to-play/">Comment jouer au Démineur : règles, astuces et guide</a></li>
+          <li><a class="link link-hover" href="/fr/guide/google-minesweeper/">Démineur Google : comment l'ouvrir, drapeaux et jouer sans souris</a></li>
+          <li><a class="link link-hover" href="/fr/tools/probability-calculator/">Calculateur de probabilité Démineur (cotes exactes)</a></li>
+          <li><a class="link link-hover" href="/fr/unblocked/">Démineur en ligne gratuit — jouer sans téléchargement</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Mots-clés : Meathill Minesweeper · Démineur · apprendre en jouant · probabilité de mine · astuces démineur · sans clic droit · trackpad · Mode Apprentissage · efficacité de décision</div>
+      </section>
+      <section id="spatial-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">FAQ du démineur 3D</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Les règles sont-elles les mêmes que celles du démineur classique ?</h3>
+            <p class="opacity-80 mt-1">Oui — les chiffres comptent les mines voisines et la victoire vient en révélant toutes les cases sûres. Seul le voisinage change : les cases derrière les arêtes et autour des sommets comptent aussi.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Comment les cases du cube sont-elles voisines ?</h3>
+            <p class="opacity-80 mt-1">Chaque face est une grille n×n, soit 6n² cases au total. Deux cases partageant n'importe quel sommet 3D sont voisines : 8 voisines dans la face et sur les arêtes, 7 aux huit coins.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Combien de cases a le ballon ?</h3>
+            <p class="opacity-80 mt-1">Le ballon classique est un icosaèdre tronqué à 32 faces : 12 pentagones et 20 hexagones. Un pentagone a 5 voisines, un hexagone 6 — petits plateaux, parties serrées.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Comment jouer sur mobile ?</h3>
+            <p class="opacity-80 mt-1">Glissez à un doigt pour tourner, pincez pour zoomer ; touchez pour révéler, appuyez environ 380 ms pour un drapeau. Forme et niveau se changent à tout moment.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Apprendre en jouant.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

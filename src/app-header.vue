@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { PhChatDots as ChatDotsIcon } from '@phosphor-icons/vue';
 import { useI18n } from 'vue-i18n';
 import { version } from '../package.json';
 import CossDropdown from './coss-dropdown.vue';
@@ -20,7 +21,7 @@ const props = defineProps({
 
 const emit = defineEmits(['open-comments', 'locale-changed']);
 
-const { t, tm, locale } = useI18n();
+const { t, te, tm, locale } = useI18n();
 const game = useGameStore();
 
 // 教程下拉过滤当前落地页自链（首页无自链条目，天然全量展示）
@@ -31,17 +32,17 @@ const seoGuideLinks = computed(() => {
   return all.filter((item) => item.href !== selfPath);
 });
 
-function switchLocale(code, closeFn) {
+async function switchLocale(code, closeFn) {
   closeFn?.();
   if (code === locale.value) return;
-  setLocale(code);
   const basePath = LOCALES.find((item) => item.code === code)?.path ?? '/';
   const target =
     props.pageKind !== 'home' ? landingPathFor(props.pageKind, code) : basePath;
+  await setLocale(code);
   if (location.pathname !== target) {
     history.pushState(null, '', target);
   }
-  updateSeoMeta(code, t);
+  updateSeoMeta(code, t, te);
   trackEvent('locale_switch', { to_locale: code, level: game.level });
   emit('locale-changed', code);
 }
@@ -108,7 +109,7 @@ function selectLevel(key, closeFn) {
           :title="t('header.comment')"
           @click="emit('open-comments')"
         >
-          <i class="bi bi-chat-dots" aria-hidden="true"></i>
+          <ChatDotsIcon :size="16" aria-hidden="true" />
           <span class="hidden sm:inline">{{ t('header.comment') }}</span>
         </button>
         <CossDropdown :label="t(`header.levels.${game.level}`)">

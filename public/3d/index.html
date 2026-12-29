@@ -22,12 +22,21 @@
     <link rel="alternate" hreflang="fr" href="https://minesweeper.meathill.com/fr/3d/" />
     <link rel="alternate" hreflang="x-default" href="https://minesweeper.meathill.com/3d/" />
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -91,11 +100,19 @@
       }
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -106,22 +123,97 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>立体扫雷：魔方扫雷与足球扫雷，打开即玩</h1>
-        <p class="ssr-intro">把经典扫雷搬上立体棋盘：魔方扫雷铺满六个面、跨棱推理，足球扫雷在 32 面截角二十面体上快节奏开扫。共享顶点的格子互为相邻，三档难度与概率热力图学习模式齐备，打开即玩。</p>
-        <nav class="ssr-guides" aria-label="扫雷教程与工具">
-          <a href="/">游戏首页</a>
-          <a href="/guide/how-to-play/">扫雷怎么玩？规则与技巧指南</a>
-          <a href="/guide/google-minesweeper/">谷歌扫雷怎么玩？插旗与无鼠标教程</a>
-          <a href="/tools/probability-calculator/">扫雷概率计算器</a>
-        </nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>肉山扫雷</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">教程与工具</span>
+            <span class="ssr-pill">中文</span>
+            <span class="ssr-pill">产品网络</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">评论</span></span>
+            <span class="ssr-pill">简单</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-spatial-wrap" aria-hidden="true">
+        <div class="ssr-spatial-bar"></div>
+        <div class="ssr-spatial-box"></div>
+        <p class="ssr-spatial-tip"></p>
+      </div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="zh" data-seo-kind="3d">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">立体扫雷：魔方扫雷与足球扫雷</h2>
+        <p class="ssr-intro">经典扫雷规则搬上立体棋盘：棋盘不再是平面矩形，而是魔方的六个面或一颗 32 面足球。操作依然是左键翻开、右键标旗，但推理要跨过棱和顶点，信息藏在三维曲面上，每一局都更像解一道立体谜题。</p>
+        <h3 class="text-xl font-bold mt-8 mb-3">立体扫雷有什么不一样</h3>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>魔方棋盘，三档难度</strong>：4×4×6 共 96 格起步，进阶 7×7×6 共 294 格，挑战 9×9×6 共 486 格 99 雷，对应经典三档的格数与密度。</li>
+          <li><strong>32 面足球棋盘</strong>：12 个五边形加 20 个六边形，格子不多但邻接紧凑，一两分钟一局的快节奏玩法。</li>
+          <li><strong>共点即相邻的立体规则</strong>：邻接关系完全由 3D 几何计算：共享任一顶点即互为邻居，是 2D 扫雷 8 邻域的严格立体类比。</li>
+          <li><strong>拖拽旋转与概率热力图</strong>：鼠标拖拽旋转、滚轮缩放；学习模式给每个未开格叠上雷概率热力色，立体盘面也能精算到每一步。</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">立体扫雷怎么玩？</h2>
+        <p class="text-sm leading-7 opacity-80 mb-6">胜负判定与经典扫雷一致：数字表示相邻雷数，翻开全部非雷格即胜利。区别在于"相邻"按 3D 几何计算——棱上格子的邻居在相邻面上，顶角格子的邻居横跨三个面。操作与 2D 相同：左键翻开、右键或长按插旗、双击已开数字格批量开格（chord）。</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">延伸阅读</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/guide/how-to-play/">扫雷怎么玩？规则、技巧与新手指南</a></li>
+          <li><a class="link link-hover" href="/guide/google-minesweeper/">谷歌扫雷怎么玩？插旗与无鼠标触控板教程</a></li>
+          <li><a class="link link-hover" href="/tools/probability-calculator/">扫雷概率计算器（精确算每格是雷概率）</a></li>
+          <li><a class="link link-hover" href="/unblocked/">扫雷在线玩（免下载打开即玩）</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">关键词：肉山扫雷 · 扫雷边玩边学 · 扫雷概率 · 扫雷技巧 · 扫雷教学 · 学习模式 · 决策效率 · 复盘 · 苹果鼠标扫雷 · 触摸板扫雷</div>
+      </section>
+      <section id="spatial-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">立体扫雷常见问题</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">立体扫雷和普通扫雷规则一样吗？</h3>
+            <p class="opacity-80 mt-1">目标和判定完全一致：数字表示相邻雷数，翻开所有非雷格获胜。唯一区别是邻接关系按立体几何计算，跨过棱和顶点的格子也算邻居。</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">魔方扫雷的格子之间怎么相邻？</h3>
+            <p class="opacity-80 mt-1">魔方每一面是 n×n 网格，共 6n² 格。两个格子只要共享任何一个 3D 顶点就算相邻：面内格与棱上格 8 邻，8 个顶角格 7 邻。</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">足球扫雷有多少格？</h3>
+            <p class="opacity-80 mt-1">经典足球是截角二十面体，共 32 个面：12 个五边形、20 个六边形。每个五边形有 5 个邻居、每个六边形有 6 个邻居，盘面虽小但推理紧凑。</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">手机上怎么操作？</h3>
+            <p class="opacity-80 mt-1">单指拖拽旋转、双指缩放；轻点翻开，长按约 380 毫秒插旗。变体与难度可随时切换，重开一局即生效。</p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. 边玩边学。</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">隐私政策</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">服务条款</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">关于我们</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">联系方式</a>
+            </p>
+          </div>
+          <nav aria-label="产品网络" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">全部产品</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342"
-      crossorigin="anonymous"></script>
   </body>
 </html>

@@ -109,12 +109,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -129,11 +138,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -144,20 +161,122 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Meathill Minesweeper</h1>
-        <p class="ssr-intro">Современный Сапёр для обучения: без правой кнопки, чординг двойным щелчком (оптимизирован под Apple/тачпад), живая карта вероятностей мины и оценка эффективности 0-10. Лёгкий/Средний/Сложный + повтор партии.</p>
-        <nav class="ssr-guides" aria-label="Гайды и инструменты Сапёра">
-          <a href="/ru/guide/how-to-play/">Как играть в Сапёра: правила и гайд</a>
-          <a href="/ru/guide/google-minesweeper/">Сапёр от Google: как открыть и ставить флажки без мыши</a>
-          <a href="/ru/tools/probability-calculator/">Калькулятор вероятностей Сапёра</a>
-          <a href="/ru/unblocked/">Сапёр онлайн без скачивания</a>
-                  <a href="/ru/3d/">Сапёр 3D: куб и мяч</a>
-</nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Гайды и инструменты</span>
+            <span class="ssr-pill">Русский</span>
+            <span class="ssr-pill">Продукты</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Комментарии</span></span>
+            <span class="ssr-pill">Лёгкий</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-toolbar-2d" aria-hidden="true"></div>
+      <div class="ssr-stage-2d" aria-hidden="true"></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="ru" data-seo-kind="home">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Что такое Meathill Minesweeper?</h2>
+        <p class="ssr-intro">Современный Сапёр, на котором <strong>учатся играя</strong>. Классические поля 9×9 / 16×16 / 16×30 с флажками плюс <strong>режим обучения</strong>: он считает в реальном времени вероятность мины в каждой закрытой клетке, накладывает зелёно-жёлто-красную карту вероятностей (75%) и оценивает каждый ход от 0 до 10 относительно оптимального. Правая кнопка не нужна — двойной щелчок открывает цепочкой; удобно на тачпаде и телефоне.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Как играть</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Левый щелчок</strong> открывает клетку. Первый щелчок никогда не попадает на мину; цифры считают мины в 8 соседях.</li>
+          <li><strong>Правый щелчок — три состояния</strong>: цикл <strong>пусто → 🚩 → ❓ → пусто</strong>. 🚩 — верные мины, ❓ — сомнительные клетки (не тратят флажок, можно открыть); в шапке видно, сколько мин осталось. На телефоне долгое нажатие = правый щелчок.</li>
+          <li><strong>Двойной щелчок открывает цепочкой (оптимизировано под Apple / тачпад)</strong>: классически нужно зажать левую+правую. Здесь, если флажков вокруг цифры столько же, сколько сама цифра, <strong>двойной щелчок по цифре</strong> открывает остальных соседей — без правой кнопки. На десктопе левая+правая тоже работает, а чординг засчитывается как идеальные 10.</li>
+          <li>Откройте все клетки без мин — победа; наступили на мину — поле раскроется.</li>
+          <li><strong>Горячие клавиши</strong>: <kbd class="kbd kbd-xs">F2</kbd>/<kbd class="kbd kbd-xs">N</kbd> — новая игра, <kbd class="kbd kbd-xs">H</kbd> — подсказка, <kbd class="kbd kbd-xs">L</kbd> — режим обучения (F2 как в классическом «Сапёре» Windows; при вводе текста не срабатывают).</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Что такое режим обучения?</h2>
+        <h3 class="font-semibold mt-4 mb-2">Карта вероятностей: увидеть риск</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">С включённым режимом обучения решатель строит ограничения по открытым цифрам (<code>среди закрытых соседей ровно столько мин</code>; флажки — лишь ваши догадки и в расчёте не участвуют), делит клетки фронтона на компоненты и перебирает их, а изолированные клетки делят оставшиеся мины поровну. Каждая клетка получает <code>P(мины) 0-1</code>: <span class="inline-block w-3 h-3 rounded align-middle" style="background:#22c55e"></span> зелёный (0%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#eab308"></span> жёлтый (50%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#ef4444"></span> красный (100%) с прозрачностью 75%. <code>%</code> и <code>дробь</code> включаются отдельно — одного цвета достаточно, чтобы тренировать интуицию.</p>
+        <h3 class="font-semibold mt-4 mb-2">Эффективность решения: сколько стоил этот ход?</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Оценка по фиксированной разнице: измеряется только то, насколько вы отошли от <strong>лучшего хода в тот момент</strong> — <code>очки = 10 × (1 − |вероятность выбранной − оптимальной| ÷ 0,5)</code>. Открытие сравнивается с минимумом <code>pMin</code>, флажок — с максимумом <code>pMax</code>, снятие флажка — наоборот (чем безопаснее клетка, тем больше очков). Разница в 5 пунктов стоит всего 1 очко: <strong>лёгкие партии не штрафуются</strong>; полные 50 пунктов обнуляют оценку. Двойной щелчок (открытие группы) — всегда <strong>10</strong>.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Как читать график повтора</h2>
+        <p class="text-sm leading-7 opacity-80 mb-2">Появляется в конце партии: есть <strong>ползунок временного окна</strong> (тяните края, чтобы приблизить любой отрезок) и <strong>скачивание JSON</strong>. Ось X — <strong>время</strong>; левая ось — скорость (области), правая — качество (линии) —</p>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong class="text-[#4bc0c0]">Безопасное открытие (бирюзовая область · слева)</strong>: область RPM по интервалам 6 с — чем выше, тем быстрее каскады открытий.</li>
+          <li><strong class="text-[#FF6B6B]">Флажок (красная область · слева)</strong>: тоже области RPM по 6 с — когда вы расставляли флажки.</li>
+          <li><strong class="text-[#f59e0b]">Эффективность (оранжевые точки + линия · справа 0-10)</strong>: <strong>в точное время каждого щелчка</strong>. 10 = оптимум на тот момент; &lt;6 красная, &lt;9 оранжевая. <strong>Клик по точке — и вся доска вернётся к состоянию сразу после того хода</strong> (открытия, флажки, вопросы).</li>
+          <li><strong class="text-[#a855f7]">Вероятность мины (фиолетовые треугольники, пунктир · справа 0-10 = вероятность×10)</strong>: только для открытия/двойного щелчка — P(мина) клетки в тот момент. Сравнивайте с оранжевым: фиолетовое высоко + оранжевое низко = рискованная догадка.</li>
+        </ul>
+        <p class="text-sm leading-7 opacity-80 mb-6"><strong>Как пользоваться:</strong> найдите провалы оранжевой линии и посмотрите, не взлетает ли фиолетовая в тот же момент — это и есть ход для разбора. Кликните — доска вернётся к тому моменту; <strong>ползунком времени</strong> приблизьте плотный участок; кнопка скачивания выгрузит JSON со всеми снимками доски.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">От новичка к эксперту</h2>
+        <ol class="list-decimal ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li>Сначала играйте с картой вероятностей и вырабатывайте интуицию «зелёный = открыть, красный = отметить»;</li>
+          <li>Выключите %/дробь, решайте только по цвету и сверяйтесь с повтором — по-прежнему 10?</li>
+          <li>Выключите режим обучения и бросьте вызов Сложному 16×30 — стабильный RPM и оранжевый не ниже 9.</li>
+        </ol>
+        <h2 class="text-xl font-bold mt-8 mb-3">Гайды и инструменты</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/ru/guide/how-to-play/">Как играть в Сапёра: правила, советы, гайд</a></li>
+          <li><a class="link link-hover" href="/ru/guide/google-minesweeper/">Сапёр от Google: как открыть и ставить флажки без мыши</a></li>
+          <li><a class="link link-hover" href="/ru/tools/probability-calculator/">Калькулятор вероятностей в Сапёре</a></li>
+          <li><a class="link link-hover" href="/ru/unblocked/">Сапёр онлайн — играть без скачивания</a></li>
+          <li><a class="link link-hover" href="/ru/3d/">Сапёр 3D: куб и мяч</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Ключевые слова: Meathill Minesweeper · учись играя · вероятность мины · советы по сапёру · обучение · без правой кнопки · тачпад · режим обучения · эффективность решений</div>
+      </section>
+      <section id="geo-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Частые вопросы</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Что такое Meathill Minesweeper?</h3>
+            <p class="opacity-80 mt-1">Meathill Minesweeper (minesweeper.meathill.com) — обучающий сапёр с полями 9×9/16×16/16×30, тремя состояниями правого щелчка (флажок/вопрос), открытием групп двойным щелчком и режимом обучения: карта вероятностей + оценка эффективности, а итоговый график воспроизводит доску на любой момент (со скачиванием снимков).</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Как считается вероятность?</h3>
+            <p class="opacity-80 mt-1">Ограничения берутся только из открытых цифр (ровно N мин среди закрытых соседей; флажки игнорируются, так как могут быть ошибочными) на клетках фронтона делятся на компоненты и точно перебираются; изолированные клетки делят оставшиеся мины поровну. Итог — P(мины) 0-1 в виде зелёно→жёлтой→красной заливки 75%. Решатель всегда работает для оценки ходов.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Что означает эффективность 0-10?</h3>
+            <p class="opacity-80 mt-1">Оценка по фиксированной разнице. Открытие сравнивается с минимумом pMin, флажок — с максимумом pMax, снятие флажка — наоборот; очки = 10 × (1 − разница ÷ 0,5). Разница 5 пунктов стоит 1 очко, 50 пунктов — все 10. Двойной щелчок — всегда 10. В лёгких позициях близкие варианты не штрафуются; очки теряются, только если в опасном месте проигнорирована явно более безопасная клетка. Каждая оранжевая точка — оценка: кликните, и доска вернётся к тому моменту.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Как чордить на Apple / тачпаде?</h3>
+            <p class="opacity-80 mt-1">Оптимизировано: без зажатия двух кнопок — двойной щелчок по любой открытой цифре, где флажков == цифре, открывает остальных. Правый щелчок, долгое нажатие и тачпад работают, плюс мобильные.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Как читать график повтора?</h3>
+            <p class="opacity-80 mt-1">Левая ось — скорость (области), правая — качество (линии). Бирюзовая/красная области RPM по 6 с показывают темп; оранжевые точки — эффективность (0-10), фиолетовые треугольники — вероятность мины ×10. Если точек слишком много, <strong>ползунком времени</strong> под графиком приблизьте отрезок; <strong>клик по любой точке возвращает доску к состоянию сразу после того хода</strong>; «К финалу» — к конечной позиции; кнопка скачивания выгружает JSON со всеми снимками доски.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Для кого это?</h3>
+            <p class="opacity-80 mt-1">Новичкам — карта вероятностей для интуиции; средним — только цвет; экспертам — режим обучения выключен и Сложный 16×30. Каждую партию можно разобрать.<br/>Сайт: <a class="link" href="https://minesweeper.meathill.com/">https://minesweeper.meathill.com/</a> · Студия: <a class="link" href="https://meathill.com">Meathill Studio</a></p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Учись играя.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

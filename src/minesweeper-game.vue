@@ -56,14 +56,13 @@ function handleGlobalKeydown(event) {
   trackEvent('shortcut_use', { action, level: game.level });
 }
 
+// 同步初始化空棋盘，使 Vue 首次挂载即具备完整棋盘高度，与静态骨架零误差衔接（CLS = 0）
+if (!game.grid) {
+  game.doStart(null);
+}
+
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown);
-  // 延后生成棋盘：先让 header H1 / SSR 文案完成首屏绘制，避免格子 DOM 抢走 LCP
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      game.doStart(null);
-    });
-  });
 });
 
 onUnmounted(() => {

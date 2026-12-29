@@ -109,12 +109,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -129,11 +138,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -144,20 +161,122 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Meathill Minesweeper</h1>
-        <p class="ssr-intro">Dò Mìn hiện đại vừa chơi vừa học: không cần chuột phải, nháy đúp mở dây chuyền (tối ưu Apple/touchpad), bản đồ nhiệt xác suất mìn trực tiếp và chấm điểm hiệu quả 0-10. Dễ/Vừa/Khó + xem lại ván đấu.</p>
-        <nav class="ssr-guides" aria-label="Hướng dẫn và công cụ Dò Mìn">
-          <a href="/vi/guide/how-to-play/">Cách chơi Dò Mìn: luật và mẹo</a>
-          <a href="/vi/guide/google-minesweeper/">Dò mìn Google: cách chơi dò mìn online và cắm cờ không chuột</a>
-          <a href="/vi/tools/probability-calculator/">Máy tính xác suất Dò Mìn</a>
-          <a href="/vi/unblocked/">Dò mìn online không cần cài đặt</a>
-                  <a href="/vi/3d/">Dò mìn 3D: Rubik và bóng</a>
-</nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Hướng dẫn &amp; công cụ</span>
+            <span class="ssr-pill">Tiếng Việt</span>
+            <span class="ssr-pill">Sản phẩm</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Bình luận</span></span>
+            <span class="ssr-pill">Dễ</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-toolbar-2d" aria-hidden="true"></div>
+      <div class="ssr-stage-2d" aria-hidden="true"></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="vi" data-seo-kind="home">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Meathill Minesweeper là gì?</h2>
+        <p class="ssr-intro">Trò Dò Mìn hiện đại <strong>vừa chơi vừa học</strong>. Bàn cổ điển 9×9 / 16×16 / 16×30 đầy đủ cắm cờ, cộng <strong>Chế độ học</strong> tính thời gian thực xác suất có mìn của từng ô chưa mở, phủ bản đồ nhiệt xanh-vàng-đỏ 75% và chấm từng nước từ 0-10 so với lựa chọn tối ưu. Không cần chuột phải — nháy đúp để mở dây chuyền, mượt trên touchpad và điện thoại.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Cách chơi</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Chuột trái</strong> để mở. Lần bấm đầu không bao giờ trúng mìn; số đếm mìn trong 8 ô kề.</li>
+          <li><strong>Chuột phải ba trạng thái</strong>: bấm phải luân chuyển <strong>trống → 🚩 → ❓ → trống</strong>. 🚩 đánh dấu mìn chắc chắn, ❓ đánh dấu ô chưa rõ (không tốn cờ, vẫn mở được); phần trên hiển thị mìn còn lại. Trên điện thoại, nhấn giữ = chuột phải.</li>
+          <li><strong>Nháy đúp để mở dây chuyền (tối ưu cho Apple / touchpad)</strong>: cách cổ điển phải giữ cả hai phím. Ở đây, nếu số cờ quanh một con số bằng chính nó, <strong>nháy đúp vào con số</strong> là mở hết phần còn lại — không cần chuột phải. Trên máy tính, giữ trái+phải vẫn hoạt động và mở dây chuyền được tính 10 điểm tuyệt đối.</li>
+          <li>Mở hết mọi ô không mìn để thắng; dẫm mìn là bàn chơi được lật ngược.</li>
+          <li><strong>Phím tắt</strong>: <kbd class="kbd kbd-xs">F2</kbd>/<kbd class="kbd kbd-xs">N</kbd> ván mới, <kbd class="kbd kbd-xs">H</kbd> gợi ý, <kbd class="kbd kbd-xs">L</kbd> bật/tắt chế độ học (F2 giống Minesweeper Windows cổ điển; không kích hoạt khi đang gõ).</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Chế độ học là gì?</h2>
+        <h3 class="font-semibold mt-4 mb-2">Bản đồ nhiệt xác suất: nhìn thấy rủi ro</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Khi bật Chế độ học, bộ giải xây ràng buộc từ các số đã mở (<code>xung quanh số có đúng bấy nhiêu quả mìn</code>; cờ chỉ là phán đoán của bạn nên không tham gia tính toán), tách các ô biên thành thành phần và liệt kê, còn các ô tách biệt chia phần mìn còn lại đều nhau. Mỗi ô nhận <code>P(có mìn) 0-1</code>, hiển thị <span class="inline-block w-3 h-3 rounded align-middle" style="background:#22c55e"></span> xanh (0%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#eab308"></span> vàng (50%) → <span class="inline-block w-3 h-3 rounded align-middle" style="background:#ef4444"></span> đỏ (100%) với độ phủ 75%. Có thể bật/tắt riêng <code>%</code> và <code>phân số</code> — chỉ màu thôi cũng đủ luyện trực giác.</p>
+        <h3 class="font-semibold mt-4 mb-2">Hiệu quả quyết định: nước đó đáng mấy điểm?</h3>
+        <p class="text-sm leading-7 opacity-80 mb-4">Chấm điểm theo chênh lệch cố định: chỉ đo bạn cách <strong>lựa chọn tốt nhất lúc đó</strong> bao xa — <code>điểm = 10 × (1 − |xác suất đã chọn − tối ưu| ÷ 0,5)</code>. Mở ô so với xác suất thấp nhất <code>pMin</code>, cắm cờ so với <code>pMax</code>, gỡ cờ ngược lại (ô càng an toàn điểm càng cao). Chênh 5 điểm chỉ trừ 1 điểm: <strong>ván dễ không bị trừ oan</strong>; chênh đủ 50 điểm mới về 0. Nhấp đúp mở hàng loạt luôn được <strong>10</strong>.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Đọc biểu đồ xem lại thế nào</h2>
+        <p class="text-sm leading-7 opacity-80 mb-2">Hiện khi ván kết thúc, có <strong>thanh trượt cửa sổ thời gian</strong> (kéo hai đầu để phóng to đoạn bất kỳ) và <strong>tải JSON</strong>. Trục X là <strong>thời gian</strong>; trục trái là tốc độ (vùng), trục phải là chất lượng (đường) —</p>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong class="text-[#4bc0c0]">Mở ô an toàn (vùng xanh ngọc · trái)</strong>: vùng RPM theo khoảng 6 giây — càng cao mở càng nhanh.</li>
+          <li><strong class="text-[#FF6B6B]">Cắm cờ (vùng đỏ · trái)</strong>: cũng vùng RPM 6 giây — xem lúc nào bạn đánh dấu nhiều.</li>
+          <li><strong class="text-[#f59e0b]">Hiệu quả (điểm cam + đường · phải 0-10)</strong>: <strong>đúng thời điểm mỗi lần bấm</strong>. 10 = tối ưu lúc đó; &lt;6 đỏ, &lt;9 cam. <strong>Bấm bất kỳ điểm nào, cả bàn cờ trở lại ngay sau nước đó</strong> (ô mở, cờ, dấu hỏi).</li>
+          <li><strong class="text-[#a855f7]">Xác suất mìn (tam giác tím, nét đứt · phải 0-10 = xác suất×10)</strong>: chỉ ghi khi mở/nhấp đúp — P(mìn) của ô lúc đó. Xem cùng điểm cam: tím cao + cam thấp = đoán mò rủi ro.</li>
+        </ul>
+        <p class="text-sm leading-7 opacity-80 mb-6"><strong>Cách dùng:</strong> tìm đáy cam, xem tím có vọt lên cùng lúc không — đó là nước cần xem lại. Bấm vào điểm để bàn cờ quay lại; dùng <strong>thanh trượt thời gian</strong> để phóng to đoạn dày điểm; nút tải xuống xuất JSON với mọi ảnh chụp bàn cờ.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Từ tân binh đến cao thủ</h2>
+        <ol class="list-decimal ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li>Chơi với bản đồ nhiệt trước để có trực giác «xanh = mở, đỏ = đánh dấu»;</li>
+          <li>Tắt %/phân số, quyết định chỉ bằng màu, đối chiếu bản xem lại xem có vẫn 10 không;</li>
+          <li>Tắt Chế độ học và thử sức Khó 16×30 — giữ RPM ổn định và màu cam từ 9 trở lên.</li>
+        </ol>
+        <h2 class="text-xl font-bold mt-8 mb-3">Hướng dẫn &amp; công cụ</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/vi/guide/how-to-play/">Cách chơi Dò Mìn: luật, mẹo và hướng dẫn</a></li>
+          <li><a class="link link-hover" href="/vi/guide/google-minesweeper/">Dò mìn Google: cách chơi dò mìn online và cắm cờ không chuột</a></li>
+          <li><a class="link link-hover" href="/vi/tools/probability-calculator/">Máy tính xác suất Dò Mìn</a></li>
+          <li><a class="link link-hover" href="/vi/unblocked/">Dò Mìn online — chơi không cần cài đặt</a></li>
+          <li><a class="link link-hover" href="/vi/3d/">Dò mìn 3D: Rubik và bóng</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Từ khóa: Meathill Minesweeper · vừa chơi vừa học · xác suất có mìn · mẹo dò mìn · hướng dẫn · không cần chuột phải · touchpad · Chế độ học · hiệu quả quyết định</div>
+      </section>
+      <section id="geo-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Câu hỏi thường gặp</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Meathill Minesweeper là gì?</h3>
+            <p class="opacity-80 mt-1">Meathill Minesweeper (minesweeper.meathill.com) là dò mìn hiện đại vừa chơi vừa học với bàn 9×9/16×16/16×30, chuột phải ba trạng thái (cờ/dấu hỏi), nhấp đúp mở hàng loạt và chế độ học: bản đồ nhiệt xác suất + điểm hiệu quả, biểu đồ cuối ván phát lại bàn cờ bất kỳ lúc nào (kèm tải ảnh chụp).</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Xác suất được tính thế nào?</h3>
+            <p class="opacity-80 mt-1">Ràng buộc chỉ đến từ các số đã mở (mỗi số yêu cầu đúng N quả mìn quanh nó; cờ bị bỏ qua vì có thể sai) trên các ô biên được tách thành phần và liệt kê chính xác; ô tách biệt chia phần mìn còn lại đều nhau, cho ra P(có mìn) 0-1 phủ xanh→vàng→đỏ 75%. Bộ giải luôn chạy để chấm điểm.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Hiệu quả 0-10 nghĩa là gì?</h3>
+            <p class="opacity-80 mt-1">Chấm điểm theo chênh lệch cố định. Mở ô so với pMin thấp nhất lúc đó, cắm cờ so với pMax, gỡ cờ ngược lại; điểm = 10 × (1 − chênh lệch ÷ 0,5). Chênh 5 điểm chỉ trừ 1, chênh 50 điểm mất hết 10. Nhấp đúp luôn được 10. Bàn dễ với các lựa chọn gần nhau không bị trừ điểm; chỉ khi bỏ qua ô rõ ràng an toàn hơn trong thế nguy hiểm mới mất điểm thực sự. Mỗi điểm cam là một lần chấm — bấm để bàn cờ quay lại lúc đó.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Mở dây chuyền trên Apple / touchpad thế nào?</h3>
+            <p class="opacity-80 mt-1">Đã tối ưu: không cần giữ hai phím — nháy đúp vào số đã mở mà số cờ bằng chính nó là mở hết phần còn lại. Chuột phải, nhấn giữ và touchpad đều hoạt động, kể cả điện thoại.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Đọc biểu đồ xem lại thế nào?</h3>
+            <p class="opacity-80 mt-1">Trục trái = tốc độ (vùng), trục phải = chất lượng (đường). Vùng RPM xanh ngọc/đỏ theo khoảng 6 giây cho thấy nhịp chơi; điểm cam là hiệu quả (0-10), tam giác tím là xác suất mìn ×10 lúc đó. Điểm quá dày thì kéo <strong>thanh trượt thời gian</strong> dưới biểu đồ để phóng to; <strong>bấm bất kỳ điểm nào, cả bàn cờ trở lại ngay sau nước đó</strong>; «Về vị trí cuối» khôi phục thế cờ cuối; nút tải xuất JSON với mọi ảnh chụp bàn cờ.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Phù hợp với ai?</h3>
+            <p class="opacity-80 mt-1">Người mới dùng bản đồ nhiệt để có trực giác; trung cấp chỉ dùng màu; cao thủ tắt Chế độ học để chinh phục độ Khó. Mọi ván đều xem lại được.<br/>Trang chủ: <a class="link" href="https://minesweeper.meathill.com/">https://minesweeper.meathill.com/</a> · Studio: <a class="link" href="https://meathill.com">Meathill Studio</a></p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Vừa chơi vừa học.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

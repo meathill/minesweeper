@@ -72,12 +72,21 @@
       }
     </script>
     <!-- ga:start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '__GA_ID__');
+      addEventListener('load', function () {
+        var loadGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=__GA_ID__';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGa, { timeout: 2500 });
+        else setTimeout(loadGa, 1500);
+      }, { once: true });
     </script>
     <!-- ga:end -->
     <script>
@@ -92,11 +101,19 @@
       } catch(e) {}
     </script>
     <style id="ssr-hero-css">
-      #ssr-hero{box-sizing:border-box;margin:0 auto;max-width:48rem;padding:1.25rem 1rem 0.75rem;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
-      #ssr-hero h1{font-size:clamp(1.35rem,3.5vw,1.75rem);line-height:1.25;margin:0 0 0.5rem;font-weight:700}
-      #ssr-hero .ssr-intro{font-size:1rem;line-height:1.65;margin:0;color:#334155}
-      #ssr-hero .ssr-guides{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;margin-top:0.75rem;font-size:0.9rem}
-      #ssr-hero .ssr-guides a{color:#1d4ed8;text-decoration:underline}
+      .ssr-navbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.75rem;padding-block:0.25rem}
+      .ssr-title-group{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1 1 0%}
+      .ssr-title-group h1{font-size:1.125rem;line-height:1.75rem;font-weight:700;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      @media (min-width:640px){.ssr-title-group h1{font-size:1.25rem}}
+      .ssr-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex-shrink:0}
+      .ssr-pill{display:inline-flex;align-items:center;gap:0.35rem;height:2rem;padding:0 0.65rem;border-radius:0.5rem;border:1px solid rgba(127,127,127,0.28);font-size:0.8125rem;line-height:1;white-space:nowrap}
+      .ssr-toolbar-2d{height:3rem;margin-top:0.75rem;background:#1e293b}
+      .ssr-stage-2d{width:18rem;height:18rem;margin:0 auto;background:rgba(148,163,184,0.22);border-radius:2px}
+      .ssr-spatial-wrap{display:flex;flex-direction:column;gap:0.75rem;max-width:62rem;margin:0 auto;padding:0 1rem}
+      .ssr-spatial-bar{height:2.375rem}
+      .ssr-spatial-box{height:min(62vh,620px);min-height:340px;border-radius:1rem;background:rgba(127,127,127,0.1)}
+      .ssr-spatial-tip{height:1.25rem;margin:0}
+      #ssr-hero p.ssr-intro{font-size:0.875rem;line-height:1.75rem;opacity:0.8;margin:0 0 1.5rem}
     </style>
   </head>
   <body>
@@ -107,19 +124,97 @@
       </nav>
     </noscript>
     <div id="app">
-      <main id="ssr-hero">
-        <h1>Сапёр 3D: куб и футбольный мяч — играйте сразу</h1>
-        <p class="ssr-intro">Классическая логика сапёра на объёмных досках: разминируйте куб (от 4×4×6 до 9×9×6) или мяч из 32 граней. Клетки с общей вершиной соседствуют: выводы идут через рёбра. Три сложности и тепловая карта вероятностей.</p>
-        <nav class="ssr-guides" aria-label="Гайды и инструменты Сапёра">
-          <a href="/ru/">Главная игры</a>
-          <a href="/ru/guide/how-to-play/">Как играть в Сапёра: правила и тактика</a>
-          <a href="/ru/guide/google-minesweeper/">Сапёр Google: управление без мыши</a>
-          <a href="/ru/tools/probability-calculator/">Калькулятор вероятностей Сапёра</a>
-        </nav>
-      </main>
+      <header class="navbar bg-base-200">
+        <div class="container mx-auto ssr-navbar-inner">
+          <div class="ssr-title-group">
+            <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
+            <span aria-hidden="true" class="brand-divider"></span>
+            <h1>Meathill Minesweeper</h1>
+            <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v0.11.0</span>
+          </div>
+          <div class="ssr-actions" aria-hidden="true">
+            <span class="ssr-pill">Гайды и инструменты</span>
+            <span class="ssr-pill">Русский</span>
+            <span class="ssr-pill">Продукты</span>
+            <span class="ssr-pill"><span class="hidden sm:inline">Комментарии</span></span>
+            <span class="ssr-pill">Лёгкий</span>
+          </div>
+        </div>
+      </header>
+      <div class="ssr-spatial-wrap" aria-hidden="true">
+        <div class="ssr-spatial-bar"></div>
+        <div class="ssr-spatial-box"></div>
+        <p class="ssr-spatial-tip"></p>
+      </div>
     </div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <main id="ssr-hero" data-seo-locale="ru" data-seo-kind="3d">
+      <section class="container mx-auto max-w-3xl px-4 py-10 mt-6 border-t border-base-300">
+        <h2 class="text-2xl font-bold mb-3">Сапёр 3D: доски-куб и футбольный мяч</h2>
+        <p class="ssr-intro">Классические правила сапёра на досках, которые больше не плоские прямоугольники: шесть граней кубика или мяч из 32 граней. Открытие и флажки делаются как обычно, но выводы идут через рёбра и вершины — каждая партия похож на объёмную головоломку.</p>
+        <h3 class="text-xl font-bold mt-8 mb-3">Чем отличается сапёр 3D</h3>
+        <ul class="list-disc ps-5 text-sm leading-7 opacity-80 mb-6">
+          <li><strong>Куб, три сложности</strong>: Начните с 4×4×6 (96 клеток), продолжите на 7×7×6 (294) и бросьте вызов 9×9×6 (486 клеток, 99 мин) — как в трёх классических уровнях.</li>
+          <li><strong>Мяч из 32 граней</strong>: 12 пятиугольников и 20 шестиугольников: клеток мало, но соседство плотное — партия на одну-две минуты.</li>
+          <li><strong>Соседство через общую вершину</strong>: Соседство считается по 3D-геометрии: клетки с любой общей вершиной — соседи, строгое объёмное продолжение правила восьми соседей.</li>
+          <li><strong>Свободное вращение + тепловая карта</strong>: Вращайте мышью и приближайте колесом; режим обучения подкрашивает каждую закрытую клетку вероятностью мины.</li>
+        </ul>
+        <h2 class="text-xl font-bold mt-8 mb-3">Как играть в сапёр 3D</h2>
+        <p class="text-sm leading-7 opacity-80 mb-6">Условия победы как в классическом сапёре: числа считают соседние мины, побеждает открытие всех безопасных клеток. Разница — в том, что значит «соседняя»: геометрия объёмная, клетки на рёбрах выходят на соседние грани, а угловые касаются сразу трёх граней. Управление прежнее: клик — открыть, правый клик или долгое нажатие — флаг, двойной клик по числу — автооткрытие.</p>
+        <h2 class="text-xl font-bold mt-8 mb-3">Читайте также</h2>
+        <ul class="list-disc ps-5 text-sm leading-7 mb-6">
+          <li><a class="link link-hover" href="/ru/guide/how-to-play/">Как играть в Сапёра: правила, советы, гайд</a></li>
+          <li><a class="link link-hover" href="/ru/guide/google-minesweeper/">Сапёр от Google: как открыть и ставить флажки без мыши</a></li>
+          <li><a class="link link-hover" href="/ru/tools/probability-calculator/">Калькулятор вероятностей в Сапёре</a></li>
+          <li><a class="link link-hover" href="/ru/unblocked/">Сапёр онлайн — играть без скачивания</a></li>
+        </ul>
+        <div class="text-xs opacity-60 mt-8">Ключевые слова: Meathill Minesweeper · учись играя · вероятность мины · советы по сапёру · обучение · без правой кнопки · тачпад · режим обучения · эффективность решений</div>
+      </section>
+      <section id="spatial-faq" class="container mx-auto max-w-3xl px-4 py-8 mt-2">
+        <h2 class="text-xl font-bold mb-4">Вопросы о сапёре 3D</h2>
+        <div class="space-y-4 text-sm leading-7">
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Правила такие же, как в обычном сапёре?</h3>
+            <p class="opacity-80 mt-1">Да: числа считают соседние мины, победа — открыть все безопасные клетки. Меняется только соседство: учитываются клетки за рёбрами и у вершин.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Как соседствуют клетки куба?</h3>
+            <p class="opacity-80 mt-1">Каждая грань — сетка n×n, всего 6n² клеток. Любые две клетки с общей вершиной — соседи: 8 соседей у обычных и рёберных клеток, 7 у восьми угловых.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Сколько клеток у мяча?</h3>
+            <p class="opacity-80 mt-1">Классический мяч — усечённый икосаэдр из 32 граней: 12 пятиугольников и 20 шестиугольников. У пятиугольника 5 соседей, у шестиугольника 6: поле небольшое, но плотное.</p>
+          </div>
+          <div class="bg-base-100 border border-base-300 rounded-box p-4">
+            <h3 class="font-semibold">Как играть на телефоне?</h3>
+            <p class="opacity-80 mt-1">Вращение одним пальцем, зум щипком; тап — открыть, долгое нажатие (около 380 мс) — флаг. Вариант и сложность меняются в любой момент.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="brand-footer">
+        <div class="brand-footer-inner">
+          <div>
+            <a class="brand-footer-name" href="https://meathill.com">Meathill Studio</a>
+            <p>© 2026 Meathill LLC. Учись играя.</p>
+            <p class="mt-2 text-xs">
+              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>
+              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">Terms of Service</a>
+              · <a href="https://meathill.com/about" target="_blank" rel="noopener">About</a>
+              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">Contact</a>
+            </p>
+          </div>
+          <nav aria-label="Product network" class="brand-footer-links">
+            <a href="https://meathill.com">Meathill Studio</a>
+            <a href="https://tools.meathill.com">EverTools</a>
+            <a href="https://muimemo.meathill.com">MuiMemo</a>
+            <a href="https://everband.meathill.com">Everband</a>
+            <a href="https://vibe.meathill.com">VibeSite</a>
+            <a href="https://feedback.meathill.com">App Feedback</a>
+            <a href="https://meathill.com/app">All Products</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9946806099979342" crossorigin="anonymous"></script>
   </body>
 </html>

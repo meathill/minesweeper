@@ -53,11 +53,12 @@
 - `/guide/*` 教程页首屏挂载轻量原生 TS 的 9×9（10 雷）初级微缩棋盘（`site/src/components/MiniBoard.astro` + `mini-board-core.ts`，独立于 Vue 主包，gzip ~2.5 kB）：容器设 `contain: layout style paint` 并固定 9×9 网格占位高度保证 `CLS = 0`；81 个按钮延后到双 `requestAnimationFrame` 挂载，确保 H1 与首段继续作为 LCP。
 - `StickyPlayCta.astro` 采用被动滚动监听 + `requestAnimationFrame` 节流，页面滚动超 30% 时滑出转化条，并通过 `IntersectionObserver` 在文末 `.cta-box` 进入视口时自动收起（收起态同步切换 `inert` 避免焦点落入屏外）。
 
-## 首页 SSR / LCP（issue-12）
+## 首页与落地页静态预渲染 / LCP（issue-12 → issue-17）
 
-- 游戏首页不是真正的服务端渲染：各语言静态 HTML（根 `index.html` + `public/<lang>/index.html`）在 `#app` 内预置 `#ssr-hero`（H1 + `.ssr-intro` + `.ssr-guides` 教程内链），供爬虫/PSI 在无 JS 时也能看到标题、介绍与核心内容页内链；Vue mount 后整段被替换。
-- 棋盘 `game.doStart` 延后到双 `requestAnimationFrame`，让 header H1 先成为 LCP，避免首屏被大量格子 DOM 抢走。
-- `public/<lang>/index.html` 经 Vite 原样拷贝，脚本仍写 `/src/main.js`；`merge-dist.mjs` 的 `patchLocaleGameHtmlAssets` 在构建后把根页的 `/assets/*` CSS/JS 同步进去（否则线上 /en/ 等语言首页 JS 404、NO_LCP）。
+- **LCP 必须与 Vue mount 解耦（`#ssr-hero` 置于 `#app` 外部持久化）**：#12 曾把简短的 `#ssr-hero` 放在 `#app` 内并把棋盘延后到双 `rAF`，但 `app.mount('#app')` 会销毁 `#ssr-hero`，同时挂载面积更大的 `<SeoHomeContent>` 首段（~59k px² > `.ssr-intro` ~37k px²），导致浏览器在 JS 执行完那一刻重置 LCP（线上移动端 Slow 4G 被拖到 6.7s），且造成 raw HTML 与渲染后正文大幅替换。现由 `scripts/sync-spa-html.mjs` 从 `src/locales/*.json` 单一数据源将完整 SEO 正文、FAQ 与页脚静态预渲染到 `#app` **外部**的 `#ssr-hero` 中：首次加载 Vue 只接管 `#app` 游戏区（内部预置等高顶栏与棋盘骨架，且 2D 空盘同步初始化，取消双 `rAF` 塌陷，保证 `CLS = 0`），`#ssr-hero` 原位保留不销毁，LCP 永久锁定在 FCP 首帧；仅当客户端无刷新切换语言/路由时才移除 `#ssr-hero` 并按需拉起异步 SEO 组件。改 `src/locales/*.json` 后需跑 `node scripts/sync-spa-html.mjs`（由 `seo-ssr-consistency.test.ts` 守卫零漂移）。
+- **`vue-i18n` 管道符 `|` 截断坑与编译器瘦身**：`vue-i18n` 默认编译器把字符串中的 `|` 解析为复数分支分隔符，曾导致含 `|` 的中英首页 `<title>` 在挂载后被截断掉后半截（引发 raw HTML 与渲染后 `document.title` 跳变），更把 8 语种含绝对值公式 `|a − b|` 的 `seo.efficiencyDesc` 整段截断得只剩 4 个词。现统一走 runtime-only 版 `vue-i18n`（配合编译期 flag 摇掉 `@intlify/message-compiler`）+ `src/i18n-compiler.ts` 的 `plainMessageCompiler`（只处理 `{key}` 插值，保留 `|` 原义）。
+- **多语言包按需分包 + 构建后按语种 `modulepreload`**：`src/i18n.js` 按 URL 语种动态 `import('./locales/<lang>.json')`（产出 `assets/locale-<lang>-*.js`，避免与 `js-confetti/dist/es` 等重名），首屏主包不再捆绑其余 7 国长文；`scripts/merge-dist.mjs` 的 `patchLocaleGameHtmlAssets` 同步根页 `/assets/*` CSS/JS 时，为 24 个入口各自注入对应单语种 chunk 的 `modulepreload`，兼顾单语种最小体积与零串行瀑布流。
+- **首屏带宽与图标纪律**：全站图标统一用 `@phosphor-icons/vue` 按需 tree-shake，严禁为个别图标引外部全量字体 CSS（曾因 1 个评论图标在 24 页加载 jsdelivr `bootstrap-icons.css` + 130KB woff2）；AdSense 与 `gtag/js` 外链脚本均退至 `load` 后空闲或首次交互注入（GA 保持 `<head>` 内 `dataLayer` 同步排队不丢早期事件），避免在移动端 Slow 4G 首屏窗口抢带宽和主线程。
 - 首页 JSON-LD 已去掉 HowTo；Organization 补 `logo`。内容页 Guide 的 HowTo 保留。
 
 
