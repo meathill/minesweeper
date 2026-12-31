@@ -1,8 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brandNetwork } from '../src/brand-network.js';
-import { LOCALES } from '../src/seo-meta.js';
+import {
+  brandNetwork,
+  getBrandFooterCopy,
+  getBrandSwitcherCopy,
+} from '../src/brand-network.js';
+import { LOCALES, listSpaEntries } from '../src/seo-meta.js';
 
 const ROOT_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -12,17 +16,6 @@ const LOCALES_DIR = path.join(ROOT_DIR, 'src/locales');
 const PKG_VERSION = JSON.parse(
   fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'),
 ).version;
-
-const NETWORK_LABEL = {
-  zh: '产品网络',
-  en: 'Apps',
-  es: 'Productos',
-  ru: 'Продукты',
-  vi: 'Sản phẩm',
-  de: 'Produkte',
-  pt: 'Produtos',
-  fr: 'Produits',
-};
 
 const PAGE_NS = {
   home: 'meta',
@@ -87,7 +80,7 @@ const GA_BLOCK_TEMPLATE = `    <!-- ga:start -->
 function renderAppShell(code, kind, data) {
   const localeLabel =
     LOCALES.find((item) => item.code === code)?.label ?? '中文';
-  const networkLabel = NETWORK_LABEL[code] ?? NETWORK_LABEL.en;
+  const networkLabel = getBrandSwitcherCopy(code).network;
   const headerHtml = [
     '      <header class="navbar bg-base-200">',
     '        <div class="container mx-auto ssr-navbar-inner">',
@@ -126,29 +119,18 @@ function renderAppShell(code, kind, data) {
 }
 
 function renderBrandFooter(code, data) {
-  const labels =
-    code === 'zh'
-      ? {
-          privacy: '隐私政策',
-          terms: '服务条款',
-          about: '关于我们',
-          contact: '联系方式',
-          nav: '产品网络',
-          all: '全部产品',
-        }
-      : {
-          privacy: 'Privacy Policy',
-          terms: 'Terms of Service',
-          about: 'About',
-          contact: 'Contact',
-          nav: 'Product network',
-          all: 'All Products',
-        };
+  const copy = getBrandFooterCopy(code);
   const year = new Date().getFullYear();
   const siteLinks = brandNetwork.footerLinks
     .map(
       (site) =>
         `            <a href="${escapeAttr(site.url)}">${escapeHtml(site.name)}</a>`,
+    )
+    .join('\n');
+  const legalHtml = copy.legalLinks
+    .map(
+      (link) =>
+        `              · <a href="${escapeAttr(link.href)}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`,
     )
     .join('\n');
 
@@ -160,15 +142,12 @@ function renderBrandFooter(code, data) {
     `            <p>© ${year} ${escapeHtml(brandNetwork.organization.legalName)}. ${escapeHtml(data.footer.rights)}</p>`,
     '            <p class="mt-2 text-xs">',
     '              <a href="https://meathill.com" target="_blank" rel="noopener">meathill.com</a>',
-    `              · <a href="https://meathill.com/privacy" target="_blank" rel="noopener">${escapeHtml(labels.privacy)}</a>`,
-    `              · <a href="https://meathill.com/terms" target="_blank" rel="noopener">${escapeHtml(labels.terms)}</a>`,
-    `              · <a href="https://meathill.com/about" target="_blank" rel="noopener">${escapeHtml(labels.about)}</a>`,
-    `              · <a href="https://meathill.com/contact" target="_blank" rel="noopener">${escapeHtml(labels.contact)}</a>`,
+    legalHtml,
     '            </p>',
     '          </div>',
-    `          <nav aria-label="${escapeAttr(labels.nav)}" class="brand-footer-links">`,
+    `          <nav aria-label="${escapeAttr(copy.nav)}" class="brand-footer-links">`,
     siteLinks,
-    `            <a href="${escapeAttr(brandNetwork.allProductsUrl)}">${escapeHtml(labels.all)}</a>`,
+    `            <a href="${escapeAttr(brandNetwork.allProductsUrl)}">${escapeHtml(copy.all)}</a>`,
     '          </nav>',
     '        </div>',
     '      </footer>',
@@ -361,30 +340,24 @@ export function transformSpaHtml(rawHtml, code, kind, data) {
 }
 
 export function syncAllSpaHtml({ checkOnly = false } = {}) {
-  const kinds = ['home', 'unblocked', '3d'];
   const changed = [];
+  const localeCache = new Map();
 
-  for (const kind of kinds) {
-    for (const { code } of LOCALES) {
-      const data = JSON.parse(
+  for (const { code, kind, sourceHtmlPath } of listSpaEntries()) {
+    let data = localeCache.get(code);
+    if (!data) {
+      data = JSON.parse(
         fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'),
       );
-      const file =
-        kind === 'home'
-          ? code === 'zh'
-            ? path.join(ROOT_DIR, 'index.html')
-            : path.join(ROOT_DIR, 'public', code, 'index.html')
-          : code === 'zh'
-            ? path.join(ROOT_DIR, 'public', kind, 'index.html')
-            : path.join(ROOT_DIR, 'public', code, kind, 'index.html');
-
-      const prev = fs.readFileSync(file, 'utf8');
-      const next = transformSpaHtml(prev, code, kind, data);
-      if (next !== prev) {
-        changed.push(path.relative(ROOT_DIR, file));
-        if (!checkOnly) {
-          fs.writeFileSync(file, next);
-        }
+      localeCache.set(code, data);
+    }
+    const file = path.join(ROOT_DIR, sourceHtmlPath);
+    const prev = fs.readFileSync(file, 'utf8');
+    const next = transformSpaHtml(prev, code, kind, data);
+    if (next !== prev) {
+      changed.push(path.relative(ROOT_DIR, file));
+      if (!checkOnly) {
+        fs.writeFileSync(file, next);
       }
     }
   }

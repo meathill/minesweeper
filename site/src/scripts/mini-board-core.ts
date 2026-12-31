@@ -1,3 +1,5 @@
+import { getNeighbors2D } from '../../../src/utils/grid-2d.ts';
+
 export const MINI_BOARD_ROWS = 9;
 export const MINI_BOARD_COLS = 9;
 export const MINI_BOARD_MINES = 10;
@@ -52,27 +54,6 @@ export function createMiniBoard(
   };
 }
 
-function getNeighborIndices(
-  index: number,
-  rows: number,
-  cols: number,
-): number[] {
-  const cx = index % cols;
-  const cy = Math.floor(index / cols);
-  const neighbors: number[] = [];
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx === 0 && dy === 0) continue;
-      const nx = cx + dx;
-      const ny = cy + dy;
-      if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
-        neighbors.push(ny * cols + nx);
-      }
-    }
-  }
-  return neighbors;
-}
-
 function populateMines(
   state: MiniBoardState,
   firstIndex: number,
@@ -81,7 +62,7 @@ function populateMines(
   const total = state.rows * state.cols;
   const forbidden = new Set<number>([
     firstIndex,
-    ...getNeighborIndices(firstIndex, state.rows, state.cols),
+    ...getNeighbors2D(firstIndex, state.rows, state.cols),
   ]);
   const excludeSet =
     total - forbidden.size >= state.mineCount
@@ -110,7 +91,7 @@ function populateMines(
   for (const cell of state.cells) {
     if (cell.isMine) continue;
     let count = 0;
-    for (const neighborIdx of getNeighborIndices(
+    for (const neighborIdx of getNeighbors2D(
       cell.index,
       state.rows,
       state.cols,
@@ -179,7 +160,7 @@ export function openMiniCell(
     state.openedCount += 1;
 
     if (cell.adjacentMines === 0) {
-      for (const neighborIdx of getNeighborIndices(
+      for (const neighborIdx of getNeighbors2D(
         currentIdx,
         state.rows,
         state.cols,
@@ -217,7 +198,7 @@ export function chordMiniCell(state: MiniBoardState, index: number): boolean {
   const cell = state.cells[index];
   if (!cell || !cell.isOpen || cell.adjacentMines <= 0) return false;
 
-  const neighbors = getNeighborIndices(index, state.rows, state.cols);
+  const neighbors = getNeighbors2D(index, state.rows, state.cols);
   const flaggedNeighbors = neighbors.filter(
     (idx) => state.cells[idx].isFlag,
   ).length;

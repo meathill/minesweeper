@@ -2,7 +2,9 @@
 
 长期有效的架构决策与踩坑记录。写给三个月后加入的新人：只解释"为什么"，不复述代码。
 
-## 求解器（`src/solver/probability.js`）
+## 求解器（`src/solver/`）
+
+> 模块拆分：`probability.js`（主入口、全局雷数贝叶斯条件化与操作效率评分）、`constraints.js`（约束构建、O(n) 传播与连通分量拆分）、`component-solver.js`（按度数排序、精确回溯枚举、SAT forced 快筛与大分量平均近似）、`forced-refiner.js`（后台 idle 分片精算器）。外部调用统一经 `probability.js` 入口导入。
 
 - **旗信任策略分场景**：实时对局（学习模式）默认 `trustFlags=false`，旗只是玩家猜测、可能插错，约束只看已打开数字格、剩余雷数恒为 `bombNumber`，避免错旗误导玩家点雷（中残局前沿易连成上百变量的大分量，需配合有界搜索）；静态概率计算器（`Calculator.astro`）默认传入 `{ trustFlags: true, constrainZeroCells: true }`，把玩家手动录入的 `🚩` 与空白 `0` 格作为已知条件参与消减，同时提供开关切回 `trustFlags=false` 验错模式。
 - **有界搜索**：单次 `computeProbabilities` 总节点预算 `CALL_NODE_BUDGET=100000`，目标最坏情况 <500ms。预算耗尽回退 forced 检查 + 平均近似，保证必有界。
@@ -21,7 +23,7 @@
 - **对局核心独立**：`board-core.ts` 纯数据函数（几何驱动布雷/级联/chord/胜负），不动 `gameStore.js`——它与 `gridItemRefs` 组件实例强耦合，重构风险大。立体级联返回 BFS 分层（`revealLayers`），由 `spatialStore` 按 25ms/层调度，与 2D 涟漪节奏一致；级联会把边界数字格一并翻开（雷不入层），胜负判定用 `isWin` 在每层应用后检查。
 - **渲染选型**：three.js + CanvasTexture，不用逐实例材质——魔方 6 面各一张 n×n 画布（数字/旗/雷/浮雕/热力全 canvas 2D 绘制），多面体用通用 atlas（`polyhedron-texture.ts`，每面多边形 tile + 顶点 UV，形状库复用）。**CanvasTexture 默认 flipY=true**：画布底行对应 UV v=0，故魔方 row 0 画在画布底部；atlas 关闭 flipY 用 v=y/H。three.js 仅被 `spatial-game.vue` 动态 import（主 bundle 不膨胀，`spatial-scene` chunk ~550KB）。
 - **场景切换坑**：`clearBoard` 必须同时移除可拾取 mesh 与不可拾取 extras（魔方深色内核）——曾因内核残留把半径 1 的足球整个罩进 1.98 的黑盒里。新形状接入 = 1 个几何文件 + levels.ts 一条预设 + （如非魔方）复用 atlas。
-- **/3d 落地页**：走 unblocked 先例全管线（8 壳 + seo-meta + vite closeBundle + merge-dist 三处硬编码 + 守卫测试）。`App.vue` 的 isUnblocked 布尔泛化为 `pageKind`（`seo-meta.js` 的 `LANDING_PAGES` 注册表 + `pageKindFromPath`），AppHeader 按 pageKind 保路径切换语言。HTML id 不能以数字开头（`#3d-faq` 非法，用 `#spatial-faq`）。e2e 在无外网沙箱会因 AdSense 请求挂起阻塞 load 事件，两个 spec 顶部已 `page.route` 屏蔽 Google 域。
+- **/3d 落地页与 SPA 入口单源矩阵**：`src/seo-meta.js` 基于 `LOCALES` 与 `LANDING_PAGES` 统一派生 `NON_DEFAULT_LOCALES`、`PAGE_KINDS` 与 `listSpaEntries()`（24 个 SPA 入口），供 `vite.config.js`、`scripts/merge-dist.mjs` 与 `scripts/sync-spa-html.mjs` 共享，消除多处硬编码。`App.vue` 按 `pageKind`（`home` / `unblocked` / `3d`）切换核心组件与 SEO 组件，`app-header.vue` 按 `pageKind` 保路径切换语言。HTML id 不能以数字开头（`#3d-faq` 非法，用 `#spatial-faq`）。e2e 在无外网沙箱会因 AdSense 请求挂起阻塞 load 事件，spec 顶部均用 `page.route` 屏蔽 Google 域。
 
 ## 复盘链路
 
@@ -33,7 +35,7 @@
 - `pnpm build` = vite build（游戏 SPA）→ astro build（`site/` workspace 子包，静态 HTML、零框架 JS）→ `scripts/merge-dist.mjs` 并入 `dist/` 并重生成整站 `sitemap.xml`。游戏 SPA 不动，内容页纯静态。
 - `dist/` 不进仓（gitignored），本地有构建产物属正常。
 - IndexNow key 放在 `public/<key>.txt`，文件名即内容，随静态资源公开。`pnpm indexnow` 必须等该文件在线上返回 200 后再跑；构建期提交会被拒。
-- `meathill-brand` 走 npm registry，不提交 tgz；站点级屏蔽清单（`EXCLUDED_BRAND_SITE_IDS`）统一收敛在 `src/brand-network.js`，游戏顶栏/页脚与 Astro `SiteFooter.astro` 共享同一份过滤结果。
+- `meathill-brand` 走 npm registry，不提交 tgz；公开站点与下架过滤已上收至 `meathill-brand`（`getPublicBrandSites()` / `getBrandNetworkLinks('minesweeper')`），`src/brand-network.js` 统一封装品牌外链、页脚法律链接与产品切换器多语言标签，供游戏 SPA、静态预渲染脚本与 Astro `SiteFooter.astro` 共享。
 
 ## 多语言
 
@@ -42,8 +44,8 @@
 - **核心游戏组件与多页面 SEO 文案解耦**：原本 `App.vue` 混合了 340+ 行游戏主循环、顶栏逻辑与固化的首页长文，导致 `/unblocked/` 加载时在棋盘下方显示了 100% 相同的首页教程，产生严重的搜索引擎重复页面 / 门页风险。拆分后：
   - `minesweeper-game.vue`：独立封装操作区（Toolbar）、棋盘网格（`#stage`）、局后复盘图表（`operation-chart`）与全局快捷键（F2/H/L），高内聚纯粹；
   - `app-header.vue`：独立承载品牌徽标、教程与多语言下拉（含 `/` 与 `/unblocked/` 同步跳转）、站点切换与难度选择；
-  - `seo-home-content.vue` 与 `seo-unblocked-content.vue`：分别承载首页与 unblocked 专属的 SEO 教学、网络环境说明与完全独立的 FAQ 词条（8 语种对齐，互不雷同）；
-  - `App.vue`：退化为干净轻量的顶层路由编排器（<60 行），单文件控制在 300 行规范内。
+  - `seo-home-content.vue`、`seo-unblocked-content.vue` 与 `seo-3d-content.vue`：分别承载首页、unblocked 与立体扫雷专属的 SEO 教学、规则说明与完全独立的 FAQ 词条（8 语种对齐，互不雷同）；
+  - `App.vue`：作为干净轻量的顶层路由（`home` / `unblocked` / `3d`）与外部 `#ssr-hero` 同构复用编排器，单文件控制在 300 行规范内。
 - 语言唯一来源：`SUPPORTED_LOCALES` 与 `LOCALES`（含 URL path）定义在 `src/i18n.js` / `src/seo-meta.js`，`App.vue` 只消费不重复定义。内容子站侧组件 Props 只认 `SiteLang` 联合类型（`site/src/i18n.ts`），新增语言时同步改它；`SiteNav`/`SeoHead` 保持 `string` + fallback，刻意宽容。`document.lang` 映射（`zh→zh-CN`、`pt→pt-BR`）与 hreflang 互指逻辑集中维护。
 - 游戏壳的 locale 只由 pathname 决定，不用 `localStorage` 或 `navigator.language`。否则英文爬虫打开 `/` 会把 canonical 改写成 `/en/`。语言切换仍 `pushState` 到对应首页。
 - SEO 与合规：内容页 `SeoHead`/`GuideLayout` 自动生成 Organization + WebSite + BreadcrumbList + FAQPage + HowTo（`og:site_name` 与 `WebSite.name` 仅 `zh` 用“肉山扫雷”，其余外语统一用 `Meathill Minesweeper`，对齐游戏 SPA）；首页 JSON-LD 用 WebSite + WebPage，不伪造评分（2026-09 降级决策）。因游戏 SPA 接入了 Google AdSense，全站多语言文案严禁宣称“无广告 / Ad-Free / sin anuncios”（由 `src/seo-content-site.test.ts` 守卫）。
@@ -71,6 +73,8 @@
 - Measurement ID 不进仓库。Vite 与 Astro 构建读取 `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID`（Vercel 环境变量）；未设置就去掉 gtag，构建不因此失败，日志只说明是否注入。
 - `index.html` 内联的 `aria-hidden` MutationObserver 是为了修复 Google Vignette 误标 body，具体见行内注释，勿删。
 - **Tailwind v4 `@layer` 与可折行顶栏 Flexbox 纪律**：Tailwind v4 的工具类全部位于 `@layer utilities`，自定义组件的基础 `display`（如 `.coss-dropdown`）必须放在 `@layer components`，否则未分层 CSS 会压过 `.hidden sm:inline-flex` 导致移动端响应式隐藏失效；`flex-wrap` 顶栏中，嵌套折行的动作组不得加 `shrink-0`（`flex-shrink: 0` 会阻止容器收缩到视口宽度以内、使内部 `flex-wrap` 失效并横向溢出），左侧标题组用 `flex-auto`（`1 1 auto`）而非 `flex-1`（`1 1 0%`）避免中等视口下标题被挤占截断。
+- **单测显式列表与 Node >= 24 直跑约束**：`package.json` 的 `pnpm test` 显式列出 `node --test` 目标文件以隔离 Playwright `e2e/*.spec.ts`，新增 `src/**/*.test.{js,ts}` 必须同步登记进 `package.json`（已有守卫用例自动校验防漏）；Node 原生 ESM 下，被单测直接引入的模块（如 Pinia store）不得无属性静态 `import` JSON（如 `package.json` 版本号由组件侧注入或脚本 `fs.readFileSync` 读取）。
+- **移动端横向溢出 E2E 判据**：Playwright 检测移动端横向溢出必须同时开启 `isMobile: true, hasTouch: true` 真实手机模拟，并严格断言 `documentElement.scrollWidth === targetViewportWidth`（如 375），切勿仅断言 `scrollWidth <= window.innerWidth`——手机模拟下发生横向溢出时浏览器会自动撑大 `window.innerWidth`，相对比较会产生假阴性漏报。
 
 ## 交互（棋盘惰性 + 快捷键）
 

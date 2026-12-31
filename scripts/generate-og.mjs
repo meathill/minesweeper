@@ -1,6 +1,6 @@
 // 按语言生成 OG 图（1200×630）：Playwright 截 scripts/og-template.html。
 // 用法：node scripts/generate-og.mjs [es|ru|vi|de|all]
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';

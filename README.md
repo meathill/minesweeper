@@ -51,8 +51,9 @@
 4. 启动内容子站预览 `pnpm dev:site`（http://localhost:4321）
 5. 完整构建 `pnpm build`（游戏 → 内容子站 → 合并产物并重生成 sitemap）
 6. 运行测试 `pnpm test`
-7. 运行端到端测试 `pnpm test:e2e`（Playwright + Chromium，首次需 `pnpm exec playwright install chromium`；覆盖首击洪水展开、插旗、重开）
+7. 运行端到端测试 `pnpm test:e2e`（Playwright + Chromium，固定端口 5199，首次需 `pnpm exec playwright install chromium`；CLI 下可加 `-- --reporter=list`；覆盖核心对局、多语言 canonical / 独立落地页 / SSR 一致性与移动端 375px 防溢出）
 8. 代码格式化 `pnpm run format`（biome），类型检查 `pnpm run typecheck`
+9. 修改 `src/locales/*.json` 多语言文案后，运行 `node scripts/sync-spa-html.mjs` 同步 24 个游戏 SPA 入口静态预渲染 HTML
 
 
 内容子站（SEO）

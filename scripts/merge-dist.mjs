@@ -8,11 +8,13 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { listSpaEntries } from '../src/seo-meta.js';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const contentDistDir = path.join(rootDir, 'site', 'dist');
 const SITE_URL = 'https://minesweeper.meathill.com';
+const SPA_ENTRIES = listSpaEntries();
 
 /** 把 vite 注入到根 index.html 的 CSS/JS 资源同步到各语言首页，并按语种预加载对应语言包 chunk */
 function patchLocaleGameHtmlAssets() {
@@ -53,23 +55,12 @@ function patchLocaleGameHtmlAssets() {
   }
 
   const bodyInject = moduleScripts.join('\n    ');
-  const locales = ['en', 'es', 'ru', 'vi', 'de', 'pt', 'fr'];
-  const targets = [
-    ...locales.map((lang) => ({
-      lang,
-      file: path.join(distDir, lang, 'index.html'),
-    })),
-    { lang: 'zh', file: path.join(distDir, 'unblocked', 'index.html') },
-    ...locales.map((lang) => ({
-      lang,
-      file: path.join(distDir, lang, 'unblocked', 'index.html'),
-    })),
-    { lang: 'zh', file: path.join(distDir, '3d', 'index.html') },
-    ...locales.map((lang) => ({
-      lang,
-      file: path.join(distDir, lang, '3d', 'index.html'),
-    })),
-  ];
+  const targets = SPA_ENTRIES.filter((entry) => !entry.isRootHome).map(
+    (entry) => ({
+      lang: entry.code,
+      file: path.join(distDir, entry.distHtmlPath),
+    }),
+  );
 
   for (const { lang, file } of targets) {
     if (!existsSync(file)) continue;
@@ -105,33 +96,8 @@ if (!existsSync(distDir) || !existsSync(contentDistDir)) {
 
 patchLocaleGameHtmlAssets();
 
-// 防呆：内容子站不得生成与游戏 SPA 同名的页面（各语言首页与 unblocked 独立落地页由游戏 SPA 提供）
-for (const reserved of [
-  'index.html',
-  'en/index.html',
-  'es/index.html',
-  'ru/index.html',
-  'vi/index.html',
-  'de/index.html',
-  'pt/index.html',
-  'fr/index.html',
-  'unblocked/index.html',
-  'en/unblocked/index.html',
-  'es/unblocked/index.html',
-  'ru/unblocked/index.html',
-  'vi/unblocked/index.html',
-  'de/unblocked/index.html',
-  'pt/unblocked/index.html',
-  'fr/unblocked/index.html',
-  '3d/index.html',
-  'en/3d/index.html',
-  'es/3d/index.html',
-  'ru/3d/index.html',
-  'vi/3d/index.html',
-  'de/3d/index.html',
-  'pt/3d/index.html',
-  'fr/3d/index.html',
-]) {
+// 防呆：内容子站不得生成与游戏 SPA 同名的页面（各语言首页与独立落地页均由游戏 SPA 提供）
+for (const { distHtmlPath: reserved } of SPA_ENTRIES) {
   if (existsSync(path.join(contentDistDir, reserved))) {
     console.error(`site/dist/${reserved} 与游戏 SPA 页面冲突，请移除该页面`);
     process.exit(1);
@@ -160,39 +126,9 @@ function collectPagePaths(dir, prefix = '') {
 const contentPaths = collectPagePaths(contentDistDir).sort();
 const lastmod = new Date().toISOString().slice(0, 10);
 const urls = [
-  { loc: '/', priority: '1.0' },
-  // 游戏多语言首页由 public/<lang>/index.html 提供静态文件，需手动列入 sitemap
-  ...['/en/', '/es/', '/ru/', '/vi/', '/de/', '/pt/', '/fr/'].map((loc) => ({
-    loc,
-    priority: '0.8',
-  })),
-  // 游戏多语言 unblocked 独立全屏落地页由 public/(<lang>/)unblocked/index.html 提供静态文件
-  ...[
-    '/unblocked/',
-    '/en/unblocked/',
-    '/es/unblocked/',
-    '/ru/unblocked/',
-    '/vi/unblocked/',
-    '/de/unblocked/',
-    '/pt/unblocked/',
-    '/fr/unblocked/',
-  ].map((loc) => ({
-    loc,
-    priority: '0.8',
-  })),
-  // 游戏多语言立体扫雷独立落地页由 public/(<lang>/)3d/index.html 提供静态文件
-  ...[
-    '/3d/',
-    '/en/3d/',
-    '/es/3d/',
-    '/ru/3d/',
-    '/vi/3d/',
-    '/de/3d/',
-    '/pt/3d/',
-    '/fr/3d/',
-  ].map((loc) => ({
-    loc,
-    priority: '0.8',
+  ...SPA_ENTRIES.map(({ urlPath, priority }) => ({
+    loc: urlPath,
+    priority,
   })),
   ...contentPaths.map((loc) => ({ loc, priority: '0.6' })),
 ];

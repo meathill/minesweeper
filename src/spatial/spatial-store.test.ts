@@ -18,6 +18,17 @@ function stubLocalStorage() {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// 确定性伪随机生成器：避免 32 格小盘随机布雷偶发首击一杆清台导致后续操作断言波动
+function createSeededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 beforeEach(() => {
   stubLocalStorage();
   setActivePinia(createPinia());
@@ -77,7 +88,8 @@ describe('spatialStore', () => {
     assert.equal(fresh.difficulty, 'hard');
   });
 
-  it('踩雷判负：全部雷翻开、概率清空', async () => {
+  it('踩雷判负：全部雷翻开、概率清空', async (t) => {
+    t.mock.method(Math, 'random', createSeededRandom(11));
     const store = useSpatialStore();
     store.start('football', 'medium');
     store.handleOpen(0);
@@ -141,7 +153,8 @@ describe('spatialStore', () => {
     store.start(); // 清理计时器
   });
 
-  it('胜利：开满非雷格自动补旗并结算', async () => {
+  it('胜利：开满非雷格自动补旗并结算', async (t) => {
+    t.mock.method(Math, 'random', createSeededRandom(7));
     const store = useSpatialStore();
     store.start('football', 'easy'); // 32 格 4 雷
     store.handleOpen(0);

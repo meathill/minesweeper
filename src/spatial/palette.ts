@@ -1,3 +1,5 @@
+export { probRgba } from '../utils/probability-display.ts';
+
 // 立体棋盘绘制配色：与 2D grid-item 的数字色 / 概率热力色保持一致
 export interface PaintableCell {
   isOpen: boolean;
@@ -32,26 +34,6 @@ export const NUMBER_COLORS_DARK: readonly string[] = [
   '#c084fc',
   '#9ca3af',
 ];
-
-// 0 绿 → 0.5 黄 → 1 红，75% alpha（与 grid-item probColor 同一实现）
-export function probRgba(p: number): string {
-  const alpha = 0.75;
-  let r: number;
-  let g: number;
-  let b: number;
-  if (p <= 0.5) {
-    const t = p / 0.5;
-    r = Math.round(34 + (234 - 34) * t);
-    g = Math.round(197 + (179 - 197) * t);
-    b = Math.round(94 + (8 - 94) * t);
-  } else {
-    const t = (p - 0.5) / 0.5;
-    r = Math.round(234 + (239 - 234) * t);
-    g = Math.round(179 + (68 - 179) * t);
-    b = Math.round(8 + (68 - 8) * t);
-  }
-  return `rgba(${r},${g},${b},${alpha})`;
-}
 
 export interface PaintOptions {
   /** 学习模式：未开格叠加热力色 */

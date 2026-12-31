@@ -47,7 +47,7 @@
 - 实现：复用 `src/solver` 概率引擎，做一个可粘贴/还原棋盘、输出每格概率的纯前端工具页。
 - 价值：工具页是最强外链磁铁（社区/教程/博客自发引用），直接拉动全站权重。
 
-### P4 Unblocked 落地页 → `/unblocked` + 英文版（已上线 2026-09-03，iframe 内嵌游戏即玩）
+### P4 Unblocked 落地页 → `/unblocked/` + 多语言版（已上线 2026-09-03，后升级为 8 语言独立全屏 SPA 落地页，废弃早期 iframe 方案）
 
 | 关键词 | 量/KD | 竞品现状 |
 | --- | --- | --- |
@@ -64,22 +64,22 @@
 3. Windows 怀旧簇(KD13–35)：`windows xp minesweeper`(30/13)、`windows 95 minesweeper`(30–50/32)、`windows 98 minesweeper`(35)、`old minesweeper`(250/68) → `/guide/windows-minesweeper`。
 4. `daily minesweeper`(60/KD40)：产品加每日挑战 + `/daily` 页，天然复访。
 5. 大棋盘：`minesweeper 1000x1000`(100/69)、`giant minesweeper`——已有 16×30，可写超大棋盘玩法页。
-6. 多语言矩阵（2026-09-03 上线 **es/ru/vi/de**，2026-10-30 扩充 **pt(pt-BR)/fr**，全栈 8 语言对齐）：每语言 4 个内容方向（`how-to-play`、`google-minesweeper`、`probability-calculator`、`unblocked`）+ 独立静态游戏首页（`/` 与 `/<lang>/`），共 40 个 URL，双向 `hreflang` 100% 互指。2026-10-30 同步完成 `/guide/*` 首屏 9×9 可交互微缩棋盘、滚动吸底 CTA、西语 `buscaminas de google` 精选摘要改版与英语无鼠标插旗键位速查表。下一波候选：pl（saper，KD52）、nl（mijnenveger，KD20）。
+6. 多语言矩阵（2026-09-03 上线 **es/ru/vi/de**，2026-10-30 扩充 **pt(pt-BR)/fr**，全栈 8 语言对齐）：每语言 3 个 Astro 静态内容页（`how-to-play`、`google-minesweeper`、`probability-calculator`）+ 3 个独立游戏 SPA 入口页（首页 `/`、`/unblocked/`、`/3d/` 立体扫雷），整站 `sitemap.xml` 共 48 个 URL，双向 `hreflang` 100% 互指。2026-10-30 同步完成 `/guide/*` 首屏 9×9 可交互微缩棋盘、滚动吸底 CTA、西语 `buscaminas de google` 精选摘要改版与英语无鼠标插旗键位速查表。下一波候选：pl（saper，KD52）、nl（mijnenveger，KD20）。
 
 ## 技术 SEO 原则
 
-- **内容页必须是静态 HTML**：内容子站用 Astro（`site/`，pnpm workspace 子包），构建期直出正文、零框架 JS；游戏 SPA 完全不动。产物由 `scripts/merge-dist.mjs` 并入游戏 `dist/`，同时重生成整站 `sitemap.xml`（游戏 2 页 + 内容页自动收录，含 lastmod）。
+- **内容页必须是静态 HTML**：内容子站用 Astro（`site/`，pnpm workspace 子包），构建期直出正文、零框架 JS；游戏 SPA 的 24 个入口页同样通过 `scripts/sync-spa-html.mjs` 静态预渲染同构顶栏 H1 与完整 `#ssr-hero` 正文。产物由 `scripts/merge-dist.mjs` 并入游戏 `dist/`，同时重生成整站 `sitemap.xml`（游戏 24 页 + 内容子站 24 页自动收录，含 lastmod）。
 - 构建链：`pnpm build` = vite build → astro build → merge；写作预览用 `pnpm dev:site`（Astro dev，http://localhost:4321）。
-- 每页双语互为 hreflang + 各自 canonical；`path` 传语言中立路径（如 `/guide/how-to-play/`），`SeoHead` 自动派生 en 前缀与 x-default；URL kebab-case、目录式尾斜杠。
-- 内链：内容页 ↔ 游戏页互链，锚文本带关键词；游戏首页 SEO 区已加「教程与工具」链接组（`seo.guides`）。
-- 结构化数据：`SeoHead`/`GuideLayout` 自动生成 Organization + BreadcrumbList + FAQPage + HowTo；配视频后加 VideoObject。
+- 每页 8 语言互为 hreflang + 各自 canonical；`path` 传语言中立路径（如 `/guide/how-to-play/`），`SeoHead` 自动派生各语言前缀与 x-default；URL kebab-case、目录式尾斜杠。
+- 内链：内容页 ↔ 游戏页互链，锚文本带关键词；游戏首页与落地页 SEO 区均提供「教程与工具」链接组（`seo.guides`）。
+- 结构化数据：`SeoHead`/`GuideLayout` 自动生成 Organization + WebSite + BreadcrumbList + FAQPage + HowTo；配视频后加 VideoObject。
 
 ### 新增内容页 checklist
 
-1. 建 `site/src/pages/<路径>.astro`（中文）与 `site/src/pages/en/<路径>.astro`（英文），复用 `GuideLayout`，两页传相同的语言中立 `path`。
+1. 按 8 语言建 `site/src/pages/<路径>.astro`（中文）与 `site/src/pages/<lang>/<路径>.astro`（其余 7 语种），复用 `GuideLayout`，各页传相同的语言中立 `path`。
 2. `pnpm dev:site` 预览，`pnpm build` 验证并确认 sitemap 收录新 URL。
 3. 玩法特性相关的截图/图表配 alt 后再配 `<figure>`；有视频再补 VideoObject。
-4. 需要游戏站内入口（导航/页脚）时回 `src/App.vue` 增加。
+4. 需要全站入口时，同步更新 `src/locales/*.json` 的 `seo.guides`（跑 `node scripts/sync-spa-html.mjs`）以及 `site/src/components/SiteNav.astro`、`RelatedGuides.astro`。
 5. 在本文档路线图勾掉对应项。
 
 ## SERP 特性与 GEO

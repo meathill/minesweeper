@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLearningStore } from '../store/learningStore.js';
+import { fireWinConfetti } from '../utils/confetti.ts';
 import { useSpatialStore } from './spatialStore.ts';
 import type { PaintOptions } from './palette.ts';
 import type { SpatialScene } from './spatial-scene.ts';
@@ -15,9 +16,6 @@ const stage = ref<HTMLElement | null>(null);
 
 let scene: SpatialScene | null = null;
 let darkQuery: MediaQueryList | null = null;
-const confetti = ref<{
-  addConfetti(options?: { confettiNumber?: number }): void;
-} | null>(null);
 
 const sceneKind = computed(() =>
   store.variant === 'cube' ? 'cube' : 'polyhedron',
@@ -55,18 +53,6 @@ function rebuildBoard(): void {
   redraw();
 }
 
-async function fireConfetti(): Promise<void> {
-  try {
-    if (!confetti.value) {
-      const { default: JsConfetti } = await import('js-confetti');
-      confetti.value = new JsConfetti();
-    }
-    confetti.value.addConfetti({ confettiNumber: 500 });
-  } catch {
-    // 无 DOM 环境跳过撒花
-  }
-}
-
 onMounted(async () => {
   store.start();
   darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -87,7 +73,7 @@ onMounted(async () => {
   watch(
     () => store.isSuccess,
     (success) => {
-      if (success) void fireConfetti();
+      if (success) fireWinConfetti();
     },
   );
 });

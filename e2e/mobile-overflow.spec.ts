@@ -108,6 +108,8 @@ async function assertNoHorizontalOverflow(
 }
 
 test.describe('移动端手机模拟视口无横向溢出与导航可用性回归', () => {
+  // 单用例内串行遍历 16~24 个多语言页面，放宽超时阈值避免高负载下触碰默认 30s 上限
+  test.setTimeout(60_000);
   // 开启真实手机模拟（isMobile + hasTouch）：溢出时浏览器可能撑大 window.innerWidth，断言严格对齐设定视口宽度 375
   test.use({
     viewport: { width: 375, height: 667 },

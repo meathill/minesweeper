@@ -21,7 +21,9 @@ export const useProbabilityStore = defineStore('probability', () => {
     if (!game.isRealStart || !game.grid)
       return { map: new Map(), isApproximate: false };
     const _openDep = game.opened;
-    game.grid.forEach((c) => c.isOpen);
+    for (const cell of game.grid) {
+      void cell.isOpen;
+    }
     void _openDep;
     return computeProbabilities(
       game.grid,

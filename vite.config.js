@@ -7,8 +7,21 @@ import {
   applyGoogleAnalytics,
   readGoogleAnalyticsId,
 } from './scripts/google-analytics.mjs';
+import {
+  LANDING_PAGES,
+  listSpaEntries,
+  NON_DEFAULT_LOCALES,
+  spaHtmlRelPath,
+} from './src/seo-meta.js';
 
-const GAME_LOCALES = ['en', 'es', 'ru', 'vi', 'de', 'pt', 'fr'];
+const LOCALE_PATTERN = NON_DEFAULT_LOCALES.join('|');
+const LANDING_PATTERN = Object.keys(LANDING_PAGES).join('|');
+const LANDING_ROUTE_RE = new RegExp(
+  `^\\/(?:(${LOCALE_PATTERN})\\/)?(${LANDING_PATTERN})(?:\\/(?:index\\.html)?)?$`,
+);
+const LOCALE_HOME_ROUTE_RE = new RegExp(
+  `^\\/(${LOCALE_PATTERN})(?:\\/(?:index\\.html)?)?$`,
+);
 
 function googleAnalyticsPlugin() {
   let measurementId = '';
@@ -38,13 +51,10 @@ function googleAnalyticsPlugin() {
       return applyGoogleAnalytics(html, measurementId);
     },
     closeBundle() {
-      for (const code of GAME_LOCALES) {
-        patchFile(path.join(outDir, code, 'index.html'));
-        patchFile(path.join(outDir, code, 'unblocked', 'index.html'));
-        patchFile(path.join(outDir, code, '3d', 'index.html'));
+      for (const entry of listSpaEntries()) {
+        if (entry.isRootHome) continue;
+        patchFile(path.join(outDir, entry.distHtmlPath));
       }
-      patchFile(path.join(outDir, 'unblocked', 'index.html'));
-      patchFile(path.join(outDir, '3d', 'index.html'));
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -53,15 +63,11 @@ function googleAnalyticsPlugin() {
           return;
         }
         const url = req.url?.split('?')[0] ?? '';
-        const landingMatch = url.match(
-          /^\/(?:(en|es|ru|vi|de|pt|fr)\/)?(unblocked|3d)(?:\/(?:index\.html)?)?$/,
-        );
+        const landingMatch = url.match(LANDING_ROUTE_RE);
         if (landingMatch) {
-          const lang = landingMatch[1];
+          const lang = landingMatch[1] ?? 'zh';
           const landing = landingMatch[2];
-          const file = lang
-            ? path.join(root, 'public', lang, landing, 'index.html')
-            : path.join(root, 'public', landing, 'index.html');
+          const file = path.join(root, spaHtmlRelPath(landing, lang));
           if (existsSync(file)) {
             const html = applyGoogleAnalytics(
               readFileSync(file, 'utf8'),
@@ -72,14 +78,12 @@ function googleAnalyticsPlugin() {
             return;
           }
         }
-        const match = url.match(
-          /^\/(en|es|ru|vi|de|pt|fr)(?:\/(?:index\.html)?)?$/,
-        );
+        const match = url.match(LOCALE_HOME_ROUTE_RE);
         if (!match) {
           next();
           return;
         }
-        const file = path.join(root, 'public', match[1], 'index.html');
+        const file = path.join(root, spaHtmlRelPath('home', match[1]));
         if (!existsSync(file)) {
           next();
           return;

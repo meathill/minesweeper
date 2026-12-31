@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // 沙箱/无网环境下屏蔽外部 CDN：GA/AdSense 请求挂起会阻塞 load 事件
 test.beforeEach(async ({ page }) => {

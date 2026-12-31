@@ -22,11 +22,17 @@ export const HTML_LANG = {
 };
 
 // 独立落地页清单：前缀 + i18n 命名空间。新增落地页在此登记，
-// App.vue / app-header.vue / updateSeoMeta 均按 pageKind 分支。
+// App.vue / app-header.vue / updateSeoMeta / vite / merge-dist / sync-spa-html 均按此派生。
 export const LANDING_PAGES = {
   unblocked: { prefix: '/unblocked' },
   '3d': { prefix: '/3d' },
 };
+
+export const NON_DEFAULT_LOCALES = LOCALES.filter(
+  (item) => item.code !== 'zh',
+).map((item) => item.code);
+
+export const PAGE_KINDS = ['home', ...Object.keys(LANDING_PAGES)];
 
 /** 页面类型判定：语言壳是静态文件，SPA 挂载后按 pathname 切内容组件 */
 export function pageKindFromPath(pathname) {
@@ -40,6 +46,40 @@ export function pageKindFromPath(pathname) {
 /** 落地页在指定语言下的规范路径（zh 用根路径） */
 export function landingPathFor(kind, code) {
   return code === 'zh' ? `/${kind}/` : `/${code}/${kind}/`;
+}
+
+/** 任一 SPA 页面类型（home / unblocked / 3d）在指定语言下的规范 URL 路径 */
+export function spaUrlPath(kind, code) {
+  if (kind !== 'home') return landingPathFor(kind, code);
+  return LOCALES.find((item) => item.code === code)?.path ?? '/';
+}
+
+/** 任一 SPA 入口对应的静态 HTML 相对路径（源码树或 dist 构建产物树） */
+export function spaHtmlRelPath(kind, code, { inDist = false } = {}) {
+  if (kind === 'home' && code === 'zh') return 'index.html';
+  const subDir =
+    kind === 'home' ? code : code === 'zh' ? kind : `${code}/${kind}`;
+  return inDist ? `${subDir}/index.html` : `public/${subDir}/index.html`;
+}
+
+/** 枚举全站全部 SPA 入口（8 语言 × 3 页面类型 = 24 个入口） */
+export function listSpaEntries() {
+  const entries = [];
+  for (const kind of PAGE_KINDS) {
+    for (const { code } of LOCALES) {
+      const isRootHome = kind === 'home' && code === 'zh';
+      entries.push({
+        code,
+        kind,
+        isRootHome,
+        urlPath: spaUrlPath(kind, code),
+        priority: isRootHome ? '1.0' : '0.8',
+        sourceHtmlPath: spaHtmlRelPath(kind, code, { inDist: false }),
+        distHtmlPath: spaHtmlRelPath(kind, code, { inDist: true }),
+      });
+    }
+  }
+  return entries;
 }
 
 /** 游戏壳的语言只看路径。浏览器语言和 localStorage 不能改 canonical。 */

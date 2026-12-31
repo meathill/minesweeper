@@ -1,9 +1,15 @@
 import { defineStore } from 'pinia';
 import { computed, nextTick, ref } from 'vue';
-import { Levels } from '../data/index.js';
-import { scoreForAction } from '../solver/probability.js';
-import { encodeGridState, applySnapshot } from '../board-replay.js';
 import { trackEvent } from '../analytics.js';
+import { applySnapshot, encodeGridState } from '../board-replay.js';
+import { Levels } from '../data/index.js';
+import { fireWinConfetti } from '../utils/confetti.ts';
+import { getNeighbors2D, placeMines2D } from '../utils/grid-2d.ts';
+import {
+  buildCellEfficiencyPayload,
+  buildChordEfficiencyPayload,
+  computeAverageEfficiency,
+} from './efficiency-helper.ts';
 import { useOperationRecordsStore } from './operationRecords.js';
 import { useProbabilityStore } from './probabilityStore.js';
 
@@ -14,16 +20,6 @@ import { useProbabilityStore } from './probabilityStore.js';
 export const REVEAL_STEP_MS = 25; // 批量展开时每层涟漪的延迟
 
 let interval = null;
-let confettiPromise = null;
-function fireWinConfetti() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  confettiPromise ??= import('js-confetti')
-    .then(({ default: JsConfetti }) => new JsConfetti())
-    .catch(() => null);
-  void confettiPromise.then((instance) => {
-    instance?.addConfetti({ confettiNumber: 500 });
-  });
-}
 
 export const useGameStore = defineStore('game', () => {
   const operationStore = useOperationRecordsStore();
@@ -39,20 +35,15 @@ export const useGameStore = defineStore('game', () => {
   const opened = ref(0); // 点开的数量
   const timeCount = ref(0);
 
-  // 格子总数
-  const total = computed(() => {
-    return row.value * column.value;
-  });
-  // 炸弹总数
-  const bombNumber = computed(() => {
-    return level.value === 'Custom'
+  const total = computed(() => row.value * column.value);
+  const bombNumber = computed(() =>
+    level.value === 'Custom'
       ? (total.value / 8) >> 0
-      : Levels[level.value].bomb;
-  });
-  // 地图阵列
-  const gridStyle = computed(() => {
-    return `--row:${row.value};--column:${column.value}`;
-  });
+      : Levels[level.value].bomb,
+  );
+  const gridStyle = computed(
+    () => `--row:${row.value};--column:${column.value}`,
+  );
   const grid = ref(null);
 
   // grid-item 组件实例注册表：模板用 :ref="(el) => setGridItemRef(el, index)" 收集，
@@ -65,6 +56,18 @@ export const useGameStore = defineStore('game', () => {
 
   function getRowCol(index) {
     return { row: Math.floor(index / column.value), col: index % column.value };
+  }
+
+  function recordCellEfficiency(probStore, index, action, isFirstMove = false) {
+    const payload = buildCellEfficiencyPayload({
+      index,
+      column: column.value,
+      action,
+      isFirstMove,
+      displayedProbs: probStore.displayedProbs,
+      bestProbs: probStore.bestProbs,
+    });
+    if (payload) operationStore.onRecordEfficiency(payload);
   }
 
   // 玩家动作完成后记录棋盘快照（setTimeout 确保同步连开链已结束）
@@ -85,6 +88,7 @@ export const useGameStore = defineStore('game', () => {
       });
     }, 0);
   }
+
   // 回放：棋盘完整回到快照时刻（含旗数/开格数/计时器显示）
   function restoreToSnapshot(snap) {
     if (!snap || !grid.value) return;
@@ -97,10 +101,11 @@ export const useGameStore = defineStore('game', () => {
     flagged.value = snap.flaggedCount;
     opened.value = snap.openedCount;
     timeCount.value = snap.clockSec;
-    useProbabilityStore().bumpBoardVersion(); // 回放跳格：旧精算作废（终局后 isRealStart 为 false，不会重排）
+    useProbabilityStore().bumpBoardVersion(); // 回放跳格：旧精算作废
   }
+
   // 导出本局完整数据（雷区 + 事件流 + 快照），便于复盘与 debug
-  // version 由调用方（App.vue，Vite 可直引 package.json）传入，避免 store 直引 JSON 导致 node --test 失败
+  // version 由调用方传入，避免 store 直引 JSON 导致 node --test 失败
   async function handleDownloadReplay(version) {
     const { buildReplayJson, downloadReplayJson } = await import(
       '../replay-export.js'
@@ -138,85 +143,34 @@ export const useGameStore = defineStore('game', () => {
       action: event ? 'restart' : 'init',
       level: level.value,
     });
-    const bombs = [];
-    bombs.length = total.value;
-    bombs.fill(0, 0, total.value);
-    grid.value = bombs.map((_, index) => {
-      return {
-        index,
-        isBomb: false,
-        count: 0,
-        isOpen: false,
-        isFlag: false,
-        isQuestion: false,
-        isUncovered: false,
-      };
-    });
+    grid.value = Array.from({ length: total.value }, (_, index) => ({
+      index,
+      isBomb: false,
+      count: 0,
+      isOpen: false,
+      isFlag: false,
+      isQuestion: false,
+      isUncovered: false,
+    }));
     isStart.value = true;
     if (event) {
       for (const gridItem of gridItemRefs.value) {
         gridItem.reset();
       }
     }
-    // 刷新记录每分钟操作
     operationStore.onFreshOperateRecords();
-    useProbabilityStore().bumpBoardVersion(); // 新局：精算状态清空（isRealStart 为 false，不会重排）
+    useProbabilityStore().bumpBoardVersion();
   }
 
   function doRealStart(clickedIndex) {
     isRealStart.value = true;
-    // 首次点击必为空白（count === 0）：将点击格及其 8 邻域设为禁雷区
-    // 若禁雷后剩余格子不足以放下所有雷（极高密度导致不存在任何空白），则退化为仅保证点击格本身不是雷
-    const cx = clickedIndex % column.value;
-    const cy = (clickedIndex / column.value) >> 0;
-    const forbidden = new Set();
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const nx = cx + dx;
-        const ny = cy + dy;
-        if (nx < 0 || nx >= column.value || ny < 0 || ny >= row.value) continue;
-        forbidden.add(ny * column.value + nx);
-      }
-    }
-    const canGuaranteeBlank = total.value - forbidden.size >= bombNumber.value;
-    const excludeSet = canGuaranteeBlank ? forbidden : new Set([clickedIndex]);
-
-    const candidates = [];
-    for (let i = 0; i < total.value; i++) {
-      if (!excludeSet.has(i)) candidates.push(i);
-    }
-    // Fisher-Yates 洗牌后取前 bombNumber 个
-    for (let i = candidates.length - 1; i > 0; i--) {
-      const j = (Math.random() * (i + 1)) >> 0;
-      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-    }
-    const placeCount = Math.min(bombNumber.value, candidates.length);
-    for (let i = 0; i < placeCount; i++) {
-      grid.value[candidates[i]].isBomb = true;
-    }
-    grid.value = grid.value.map((item, index) => {
-      const x = index % column.value;
-      const y = (index / column.value) >> 0;
-      let count = 0;
-      for (let i = Math.max(0, y - 1); i < Math.min(y + 2, row.value); i++) {
-        for (
-          let j = Math.max(0, x - 1);
-          j < Math.min(x + 2, column.value);
-          j++
-        ) {
-          if (
-            grid.value[i * column.value + j].isBomb &&
-            !(i === y && j === x)
-          ) {
-            count++;
-          }
-        }
-      }
-      return {
-        ...item,
-        count,
-      };
-    });
+    grid.value = placeMines2D(
+      grid.value,
+      row.value,
+      column.value,
+      bombNumber.value,
+      clickedIndex,
+    );
     interval = setInterval(() => {
       timeCount.value += 1;
     }, 1000);
@@ -232,7 +186,6 @@ export const useGameStore = defineStore('game', () => {
       column: column.value,
       bombNumber: bombNumber.value,
     });
-    // 防止用户错误离开
     addEventListener('beforeunload', onBeforeUnload);
   }
 
@@ -242,15 +195,9 @@ export const useGameStore = defineStore('game', () => {
     isSuccess.value = success;
     isStart.value = isRealStart.value = false;
     removeEventListener('beforeunload', onBeforeUnload);
-    // GA: 结算
-    const avgEff = (() => {
-      const ev = operationStore.efficiencyEvents;
-      if (!ev.length) return null;
-      return (ev.reduce((a, b) => a + b.score10, 0) / ev.length).toFixed(1);
-    })();
+    const avgEff = computeAverageEfficiency(operationStore.efficiencyEvents);
     if (success) {
       fireWinConfetti();
-      // 胜利：所有未开格（即全部雷位）统一标为旗，grid 数据与组件 UI 同步
       for (const cell of grid.value) {
         if (!cell.isOpen) {
           cell.isFlag = true;
@@ -260,7 +207,6 @@ export const useGameStore = defineStore('game', () => {
       for (const gridItem of gridItemRefs.value) {
         gridItem?.markAsFlag?.();
       }
-      // 结算时补齐旗数，否则顶栏 bombNumber - flagged 会残留（如 99-94=5）
       flagged.value = bombNumber.value;
       trackEvent('game_win', {
         time_seconds: timeCount.value,
@@ -269,7 +215,7 @@ export const useGameStore = defineStore('game', () => {
       });
     } else {
       if (failIndex != null && grid.value[failIndex]) {
-        grid.value[failIndex].isOpen = true; // 踩雷格数据层同步为已开，与 UI 一致
+        grid.value[failIndex].isOpen = true;
       }
       for (const gridItem of gridItemRefs.value) {
         gridItem.uncover();
@@ -286,11 +232,10 @@ export const useGameStore = defineStore('game', () => {
       time_seconds: timeCount.value,
       level: level.value,
     });
-    useProbabilityStore().bumpBoardVersion(); // 终局：精算状态清空（isRealStart 为 false，不会重排）
+    useProbabilityStore().bumpBoardVersion();
   }
 
   function onMarkState(index, state) {
-    // 终局惰性：组件层已早退，这里兜底防快照/旗数被污染
     if (!isStart.value) return;
     const prob = useProbabilityStore();
     const cell = grid.value?.[index];
@@ -300,36 +245,7 @@ export const useGameStore = defineStore('game', () => {
     cell.isQuestion = state === 'question';
     // 插旗/拔旗评分（问号切换不评分，只记录操作节奏）
     if (isRealStart.value && (state === 'flag' || prevFlag)) {
-      const { row: r, col: c } = getRowCol(index);
-      const p = prob.displayedProbs.get(index);
-      const { pMin, pMax } = prob.bestProbs;
-      const action = state === 'flag' ? 'flag' : 'unflag';
-      if (p != null && pMin != null && pMax != null) {
-        const score = scoreForAction({ prob: p, pMin, pMax, action });
-        if (score != null)
-          operationStore.onRecordEfficiency({
-            index,
-            row: r,
-            col: c,
-            prob: p,
-            pMin,
-            pMax,
-            score,
-            action,
-          });
-      } else {
-        // 孤立或首步旗标，无约束时视为最优
-        operationStore.onRecordEfficiency({
-          index,
-          row: r,
-          col: c,
-          prob: p ?? 0,
-          pMin: pMin ?? 0,
-          pMax: pMax ?? 0,
-          score: 1,
-          action,
-        });
-      }
+      recordCellEfficiency(prob, index, state === 'flag' ? 'flag' : 'unflag');
     }
     flagged.value += (state === 'flag' ? 1 : 0) - (prevFlag ? 1 : 0);
     trackEvent(
@@ -351,130 +267,69 @@ export const useGameStore = defineStore('game', () => {
     const prob = useProbabilityStore();
     if (!isRealStart.value) {
       doRealStart(index);
-      // 开始记录每分钟操作
       operationStore.onUpdateOperateRecords('');
       await nextTick();
       onOpen(grid.value[index], index);
       return;
     }
 
-    // 仅玩家主动点开（delayMs===0 且未通过递归展开）时计分；递归展开的空白连开不计分
+    // 仅玩家主动点开（delayMs===0）时计分；递归展开的空白连开不计分
     const isUserAction = delayMs === 0;
     if (isUserAction) {
-      const { row, col } = getRowCol(index);
-      // 首步必定安全（规避地雷），或孤立无约束时直接满分
-      if (opened.value === 0 && flagged.value === 0) {
-        operationStore.onRecordEfficiency({
-          index,
-          row,
-          col,
-          prob: 0,
-          pMin: 0,
-          pMax: 0,
-          score: 1,
-          action: 'open',
-        });
-      } else {
-        const p = prob.displayedProbs.get(index);
-        const { pMin, pMax } = prob.bestProbs;
-        if (p != null && pMin != null && pMax != null) {
-          const score = scoreForAction({ prob: p, pMin, pMax, action: 'open' });
-          if (score != null)
-            operationStore.onRecordEfficiency({
-              index,
-              row,
-              col,
-              prob: p,
-              pMin,
-              pMax,
-              score,
-              action: 'open',
-            });
-        } else {
-          // 无约束或概率缺失时视为最优（与当前最低一致）
-          operationStore.onRecordEfficiency({
-            index,
-            row,
-            col,
-            prob: p ?? 0,
-            pMin: pMin ?? 0,
-            pMax: pMax ?? 0,
-            score: 1,
-            action: 'open',
-          });
-        }
-      }
-      if (delayMs === 0)
-        trackEvent('open_cell', {
-          index,
-          is_bomb: !!item.isBomb,
-          level: level.value,
-        });
+      const isFirstMove = opened.value === 0 && flagged.value === 0;
+      recordCellEfficiency(prob, index, 'open', isFirstMove);
+      trackEvent('open_cell', {
+        index,
+        is_bomb: !!item.isBomb,
+        level: level.value,
+      });
     }
 
     if (item.isBomb) {
       prob.clearHintIfOpened(index);
       return doStop(false, index);
     }
-    // 同步到 grid 供概率计算使用
-    if (grid.value[index] && !grid.value[index].isOpen)
+    if (grid.value[index] && !grid.value[index].isOpen) {
       grid.value[index].isOpen = true;
+    }
     prob.clearHintIfOpened(index);
     opened.value += 1;
     if (opened.value >= total.value - bombNumber.value) {
       return doStop(true, null);
     }
-    // 如果点开的节点为 0，则点开附近的节点
     openGridItem(item, index, delayMs);
-    if (isUserAction) scheduleSnapshot('open', index);
-    // 玩家手势结束、棋盘已稳定：旧精算作废，为新盘面重排（级联展开是同步的，到这里已全部完成）
-    if (isUserAction) prob.bumpBoardVersion();
+    if (isUserAction) {
+      scheduleSnapshot('open', index);
+      prob.bumpBoardVersion();
+    }
   }
 
   function onOpenAll(item, index) {
-    if (!isStart.value) return;
+    if (!isStart.value || item.count === 0) return;
     const prob = useProbabilityStore();
-    if (item.count === 0) {
-      return;
-    }
-    const x = index % column.value;
-    const y = (index / column.value) >> 0;
     let count = 0;
     const items = [];
     const targetIndices = [];
-    for (let i = Math.max(0, y - 1); i < Math.min(y + 2, row.value); i++) {
-      for (let j = Math.max(0, x - 1); j < Math.min(x + 2, column.value); j++) {
-        if (i === y && j === x) continue;
-        const idx = i * column.value + j;
-        const gridItem = gridItemRefs.value[idx];
-        if (gridItem.isFlag) {
-          count++;
-        } else {
-          items.push(gridItem);
-          targetIndices.push(idx);
-        }
+    for (const idx of getNeighbors2D(index, row.value, column.value)) {
+      const gridItem = gridItemRefs.value[idx];
+      if (gridItem.isFlag) {
+        count++;
+      } else {
+        items.push(gridItem);
+        targetIndices.push(idx);
       }
     }
     if (count === item.count) {
-      // 双击批量打开视为绝对安全决策，固定满分 10（评分始终记录）
       if (targetIndices.length) {
-        const { pMin, pMax } = prob.bestProbs;
-        const avgProb =
-          targetIndices.reduce(
-            (a, ti) => a + (prob.displayedProbs.get(ti) ?? 0),
-            0,
-          ) / targetIndices.length;
-        const { row, col } = getRowCol(index);
-        operationStore.onRecordEfficiency({
-          index,
-          row,
-          col,
-          prob: avgProb,
-          pMin: pMin ?? 0,
-          pMax: pMax ?? 0,
-          score: 1,
-          action: 'chord',
-        });
+        operationStore.onRecordEfficiency(
+          buildChordEfficiencyPayload({
+            index,
+            column: column.value,
+            targetIndices,
+            displayedProbs: prob.displayedProbs,
+            bestProbs: prob.bestProbs,
+          }),
+        );
         trackEvent('chord_open', {
           center_index: index,
           opened_count: targetIndices.length,
@@ -499,19 +354,9 @@ export const useGameStore = defineStore('game', () => {
   }
 
   function openGridItem(item, index, delayMs = 0) {
-    if (item.count) {
-      return;
-    }
-    const x = index % column.value;
-    const y = (index / column.value) >> 0;
-    for (let i = Math.max(0, y - 1); i < Math.min(y + 2, row.value); i++) {
-      for (let j = Math.max(0, x - 1); j < Math.min(x + 2, column.value); j++) {
-        if (i === y && j === x) {
-          continue;
-        }
-        const gridItem = gridItemRefs.value[i * column.value + j];
-        gridItem.open(false, delayMs + REVEAL_STEP_MS);
-      }
+    if (item.count) return;
+    for (const idx of getNeighbors2D(index, row.value, column.value)) {
+      gridItemRefs.value[idx].open(false, delayMs + REVEAL_STEP_MS);
     }
   }
 

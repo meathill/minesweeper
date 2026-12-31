@@ -1,6 +1,7 @@
 <script setup>
 import { ref, toRefs, computed, watch } from 'vue';
 import { useOperationRecordsStore } from './store/operationRecords';
+import { formatProbFraction, probRgba } from './utils/probability-display.ts';
 
 const emit = defineEmits(['markState', 'open', 'openAll']);
 const props = defineProps({
@@ -57,37 +58,12 @@ const probOverlayVisible = computed(() => {
 const probPercent = computed(() =>
   props.probability != null ? Math.round(props.probability * 100) : null,
 );
-const probFraction = computed(() => {
-  if (props.probability == null) return '';
-  const p = props.probability;
-  const denoms = [2, 3, 4, 6, 8];
-  for (const d of denoms) {
-    const n = Math.round(p * d);
-    if (Math.abs(n / d - p) < 0.015) return `${n}/${d}`;
-  }
-  return `${probPercent.value}%`;
-});
-function probColor(p) {
-  // 0 绿  -> 0.5 黄 -> 1 红，均 75% alpha 叠加
-  const alpha = 0.75;
-  // green #22c55e (34,197,94), yellow #eab308 (234,179,8), red #ef4444 (239,68,68)
-  let r, g, b;
-  if (p <= 0.5) {
-    const t = p / 0.5;
-    r = Math.round(34 + (234 - 34) * t);
-    g = Math.round(197 + (179 - 197) * t);
-    b = Math.round(94 + (8 - 94) * t);
-  } else {
-    const t = (p - 0.5) / 0.5;
-    r = Math.round(234 + (239 - 234) * t);
-    g = Math.round(179 + (68 - 179) * t);
-    b = Math.round(8 + (68 - 8) * t);
-  }
-  return `rgba(${r},${g},${b},${alpha})`;
-}
+const probFraction = computed(() =>
+  props.probability == null ? '' : formatProbFraction(props.probability),
+);
 const probStyle = computed(() => {
   if (props.probability == null) return {};
-  return { background: probColor(props.probability) };
+  return { background: probRgba(props.probability) };
 });
 
 const hintVisible = computed(() => {

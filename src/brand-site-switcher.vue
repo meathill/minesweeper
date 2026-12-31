@@ -1,23 +1,12 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { brandNetwork } from './brand-network.js';
+import { brandNetwork, getBrandSwitcherCopy } from './brand-network.js';
 import CossDropdown from './coss-dropdown.vue';
 
 const { locale } = useI18n();
 
-const COPY = {
-  zh: { network: '产品网络', current: '当前站点', all: '全部产品' },
-  en: { network: 'Apps', current: 'Current', all: 'All Products' },
-  es: { network: 'Productos', current: 'Actual', all: 'Todos los productos' },
-  ru: { network: 'Продукты', current: 'Текущий', all: 'Все продукты' },
-  vi: { network: 'Sản phẩm', current: 'Hiện tại', all: 'Tất cả sản phẩm' },
-  de: { network: 'Produkte', current: 'Aktuell', all: 'Alle Produkte' },
-  pt: { network: 'Produtos', current: 'Atual', all: 'Todos os produtos' },
-  fr: { network: 'Produits', current: 'Actuel', all: 'Tous les produits' },
-};
-
-const labels = computed(() => COPY[locale.value] ?? COPY.en);
+const labels = computed(() => getBrandSwitcherCopy(locale.value));
 </script>
 
 <template>

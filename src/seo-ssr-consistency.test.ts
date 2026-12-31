@@ -5,7 +5,7 @@ import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createI18n } from 'vue-i18n';
 import { plainMessageCompiler } from './i18n-compiler.ts';
-import { LOCALES, resolveSeoMeta } from './seo-meta.js';
+import { LOCALES, resolveSeoMeta, spaHtmlRelPath } from './seo-meta.js';
 import { syncAllSpaHtml } from '../scripts/sync-spa-html.mjs';
 
 const ROOT_DIR = path.resolve(
@@ -43,14 +43,7 @@ function extractTagContent(
 }
 
 function htmlPathFor(code: LocaleCode, kind: PageKind): string {
-  if (kind === 'home') {
-    return code === 'zh'
-      ? path.join(ROOT_DIR, 'index.html')
-      : path.join(ROOT_DIR, 'public', code, 'index.html');
-  }
-  return code === 'zh'
-    ? path.join(ROOT_DIR, 'public', kind, 'index.html')
-    : path.join(ROOT_DIR, 'public', code, kind, 'index.html');
+  return path.join(ROOT_DIR, spaHtmlRelPath(kind, code));
 }
 
 describe('Issue #17: i18n 管道符无损编译与全站 24 个 SPA 入口页 SSR/CSR 一致性', () => {
