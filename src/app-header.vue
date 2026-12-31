@@ -64,14 +64,14 @@ function selectLevel(key, closeFn) {
 
 <template>
   <header class="navbar bg-base-200">
-    <div class="container mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 py-1">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
+    <div class="container mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-1 min-w-0">
+      <div class="flex items-center gap-2 min-w-0 flex-auto">
         <a class="brand-studio" href="https://meathill.com">Meathill Studio</a>
         <span aria-hidden="true" class="brand-divider"></span>
         <h1 class="text-lg sm:text-xl font-bold truncate">{{ t('header.title') }}</h1>
         <span class="text-xs opacity-60 whitespace-nowrap shrink-0">v{{ version }}</span>
       </div>
-      <div class="flex items-center gap-2 flex-wrap justify-end shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-start sm:justify-end min-w-0 max-w-full">
         <CossDropdown :label="t('seo.guidesTitle')" panel-class="coss-dropdown-wide">
           <template #default="{ close }">
             <a

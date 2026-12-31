@@ -73,15 +73,17 @@ onUnmounted(() => {
 <template>
   <div class="bg-slate-800 text-white mt-3">
     <div
-      class="mx-auto flex items-center py-2 px-2"
-      :style="{ width: `min(calc(100% - 16px), calc(var(--column) * 2rem))` }"
+      class="mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-2 py-2 px-2"
+      :style="{
+        width: `min(calc(100% - 16px), max(44rem, calc(var(--column) * 2rem)))`,
+      }"
     >
-      <div class="flex-1 flex justify-center">
-        <div class="flex items-center gap-3 sm:gap-6">
-          <span class="w-24 sm:w-32 text-sm">{{ t('toolbar.mines', { count: game.bombNumber - game.flagged }) }}</span>
+      <div class="flex-auto flex justify-center min-w-0">
+        <div class="flex items-center gap-2 sm:gap-6">
+          <span class="min-w-20 sm:w-32 text-sm whitespace-nowrap">{{ t('toolbar.mines', { count: game.bombNumber - game.flagged }) }}</span>
           <button
             type="button"
-            class="btn btn-sm btn-outline bg-white text-slate-800 border-slate-300 start-button"
+            class="btn btn-sm btn-outline bg-white text-slate-800 border-slate-300 start-button shrink-0"
             :title="t('toolbar.newGameTitle')"
             aria-keyshortcuts="F2"
             @click="(e) => game.doStart(e)"
@@ -91,11 +93,11 @@ onUnmounted(() => {
             <template v-else>🎮</template>
             <kbd class="kbd kbd-xs hidden sm:inline-flex">F2</kbd>
           </button>
-          <span class="w-24 sm:w-32 text-right text-sm font-mono">{{ formatTime(game.timeCount) }}</span>
+          <span class="min-w-20 sm:w-32 text-right text-sm font-mono whitespace-nowrap">{{ formatTime(game.timeCount) }}</span>
         </div>
       </div>
-      <!-- 右侧：提示 + 学习模式（对齐高级难度游戏区右缘） -->
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0 ml-2">
+      <!-- 右侧：提示 + 学习模式（对齐高级难度游戏区右缘，窄屏自动折行居中） -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
         <button
           class="btn btn-xs sm:btn-sm btn-warning"
           aria-keyshortcuts="h"

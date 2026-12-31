@@ -41,9 +41,10 @@ body {
 
 .site-nav-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   width: min(100% - 32px, 1152px);
   margin-inline: auto;
   padding-block: 10px;
@@ -53,22 +54,35 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   color: var(--meathill-ink);
   font-family: var(--meathill-font-display);
   font-weight: 800;
   text-decoration: none;
 }
 
+.site-brand svg,
 .site-brand img {
   width: 24px;
   height: 24px;
+  flex-shrink: 0;
 }
 
 .site-nav-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+}
+
+@media (min-width: 640px) {
+  .site-nav-links {
+    gap: 12px;
+    font-size: 14px;
+  }
 }
 
 .site-nav-links > a:not(.site-nav-cta) {
@@ -78,6 +92,7 @@ body {
   padding: 0 8px;
   color: var(--meathill-ink);
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   border-radius: 6px;
   transition:
@@ -97,10 +112,17 @@ body {
   min-height: 32px;
   border-radius: 8px;
   background: var(--meathill-yellow-deep);
-  padding: 0 14px;
+  padding: 0 12px;
   color: var(--meathill-cream);
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
+}
+
+@media (min-width: 640px) {
+  .site-nav-cta {
+    padding: 0 14px;
+  }
 }
 
 .site-nav-cta:hover {
@@ -197,6 +219,10 @@ body {
   --tw-prose-th-borders: var(--meathill-rule-strong);
   --tw-prose-td-borders: var(--meathill-rule);
   --tw-prose-code: var(--meathill-ink);
+}
+
+.prose :where(h1, h2, h3) {
+  overflow-wrap: break-word;
 }
 
 @media (prefers-color-scheme: dark) {

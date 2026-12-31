@@ -70,6 +70,7 @@
 - GA 的 `gtag` 调用全部经 `trackEvent` 包一层 try/catch，无痕模式/屏蔽插件下不抛错。
 - Measurement ID 不进仓库。Vite 与 Astro 构建读取 `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID`（Vercel 环境变量）；未设置就去掉 gtag，构建不因此失败，日志只说明是否注入。
 - `index.html` 内联的 `aria-hidden` MutationObserver 是为了修复 Google Vignette 误标 body，具体见行内注释，勿删。
+- **Tailwind v4 `@layer` 与可折行顶栏 Flexbox 纪律**：Tailwind v4 的工具类全部位于 `@layer utilities`，自定义组件的基础 `display`（如 `.coss-dropdown`）必须放在 `@layer components`，否则未分层 CSS 会压过 `.hidden sm:inline-flex` 导致移动端响应式隐藏失效；`flex-wrap` 顶栏中，嵌套折行的动作组不得加 `shrink-0`（`flex-shrink: 0` 会阻止容器收缩到视口宽度以内、使内部 `flex-wrap` 失效并横向溢出），左侧标题组用 `flex-auto`（`1 1 auto`）而非 `flex-1`（`1 1 0%`）避免中等视口下标题被挤占截断。
 
 ## 交互（棋盘惰性 + 快捷键）
 

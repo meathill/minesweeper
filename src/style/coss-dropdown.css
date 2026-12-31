@@ -1,6 +1,8 @@
-.coss-dropdown {
-  position: relative;
-  display: inline-flex;
+@layer components {
+  .coss-dropdown:not([hidden]) {
+    position: relative;
+    display: inline-flex;
+  }
 }
 
 .coss-dropdown-trigger,
@@ -8,14 +10,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 32px;
   border: 1px solid var(--meathill-rule-strong);
   border-radius: 8px;
-  padding: 0 10px;
+  padding: 0 8px;
   background: var(--meathill-paper);
   color: var(--meathill-ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -58,6 +60,13 @@
 }
 
 @media (min-width: 640px) {
+  .coss-dropdown-trigger,
+  .coss-header-btn {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
   .coss-dropdown-trigger-toolbar {
     min-height: 32px;
     font-size: 14px;
@@ -121,6 +130,14 @@
 }
 
 @supports (position-area: block-end) {
+  @position-try --coss-span-below {
+    position-area: block-end span-all;
+  }
+
+  @position-try --coss-span-above {
+    position-area: block-start span-all;
+  }
+
   .coss-dropdown-popover {
     inset: auto;
     margin-block: 6px;
@@ -129,7 +146,9 @@
     position-try-fallbacks:
       flip-block,
       flip-inline,
-      flip-block flip-inline;
+      flip-block flip-inline,
+      --coss-span-below,
+      --coss-span-above;
   }
 }
 
