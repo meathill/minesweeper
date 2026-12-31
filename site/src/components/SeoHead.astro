@@ -44,11 +44,38 @@ const OG_IMAGE: Record<string, string> = {
   fr: '/og-image-fr.png',
 };
 
+const SITE_ALTERNATE_NAME: Record<string, string> = {
+  zh: '肉山小课堂扫雷 Workshop',
+  en: 'Meathill Minesweeper Workshop',
+  es: 'Taller de Buscaminas Meathill',
+  ru: 'Мастерская Сапёра Meathill',
+  vi: 'Xưởng Dò Mìn Meathill',
+  de: 'Meathill Minesweeper Werkstatt',
+  pt: 'Oficina de Campo Minado Meathill',
+  fr: 'Atelier Démineur Meathill',
+};
+
+const siteName = lang === 'zh' ? '肉山扫雷' : 'Meathill Minesweeper';
+const siteRootUrl = `${SITE}${locale.prefix}/`;
 const canonical = `${SITE}${locale.prefix}${path}`;
 const imageUrl = `${SITE}${ogImage ?? OG_IMAGE[lang] ?? '/og-image-en.png'}`;
 const { '@context': _ignored, ...organization } = getOrganizationJsonLd();
+const organizationId =
+  typeof organization['@id'] === 'string'
+    ? organization['@id']
+    : 'https://meathill.com/#organization';
 
-const graph: Record<string, unknown>[] = [organization];
+const website: Record<string, unknown> = {
+  '@type': 'WebSite',
+  '@id': `${siteRootUrl}#website`,
+  name: siteName,
+  alternateName: SITE_ALTERNATE_NAME[lang] ?? SITE_ALTERNATE_NAME.en,
+  url: siteRootUrl,
+  inLanguage: locale.htmlLang,
+  publisher: { '@id': organizationId },
+};
+
+const graph: Record<string, unknown>[] = [organization, website];
 
 if (breadcrumbs?.length) {
   graph.push({
@@ -104,7 +131,7 @@ const schema = { '@context': 'https://schema.org', '@graph': graph };
 <meta property="og:image" content={imageUrl} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:site_name" content="肉山扫雷" />
+<meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content={locale.ogLocale} />
 {LOCALES.filter((item) => item.code !== lang).map((item) => (
   <meta property="og:locale:alternate" content={item.ogLocale} />
